@@ -144,6 +144,7 @@ fun ScreenScaffold(
 fun StepperRow(
     label: String,
     valueText: String,
+    unit: String? = null,
     onMinus: () -> Unit,
     onPlus: () -> Unit,
     minusEnabled: Boolean = true,
@@ -175,8 +176,16 @@ fun StepperRow(
                 fontSize = 15.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .widthIn(min = 64.dp)
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                    .widthIn(min = 48.dp)
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+            )
+        }
+        if (unit != null) {
+            Text(
+                text = unit,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                modifier = Modifier.widthIn(min = 28.dp).padding(end = 4.dp),
             )
         }
         SmallRoundButton("+", enabled = plusEnabled, onClick = onPlus)

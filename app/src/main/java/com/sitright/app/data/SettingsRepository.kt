@@ -110,7 +110,9 @@ class SettingsRepository private constructor(context: Context) {
     /** orientationKey: "portrait" / "landscape"。返回 null 表示未校准。 */
     fun calibrationRatio(orientationKey: String): Float? {
         val v = prefs.getFloat(KEY_CALIB_PREFIX + orientationKey, 0f)
-        return if (v > 0f) v else null
+        if (v <= 0f) return null
+        // 旧版竖屏校准值按画面宽度归一化，统一换算为按画面长边归一化的口径
+        return if (orientationKey == "portrait") v * 0.75f else v
     }
 
     fun setCalibration(orientationKey: String, ratio: Float) {

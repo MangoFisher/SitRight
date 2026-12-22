@@ -38,7 +38,7 @@ data class GuardConfig(
 
 /** 单帧人脸度量（由 FaceAnalyzer 输出）。 */
 data class FaceMetrics(
-    /** 人脸框宽度 / 画面宽度（按旋转后方向）。 */
+    /** 人脸框宽度 / 画面长边（横竖屏统一口径；45 cm 处约 15%）。 */
     val ratio: Float,
     /** 头部 roll（歪头），度。 */
     val rollDeg: Float,

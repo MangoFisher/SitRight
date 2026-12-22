@@ -114,7 +114,7 @@ fun EnrollmentScreen(profileId: Long, profileName: String, onBack: () -> Unit) {
                 }
             }
             Text(
-                "家长先帮孩子摆好姿势：坐在约 45 厘米处，把脸放进取景框并对齐，保持不动 10 秒。" +
+                "家长先帮孩子摆好姿势：让孩子自然坐在平时观看的位置，距离约 45 厘米，脸完整出现在画面里，保持不动 10 秒。" +
                     if (existing != null) "（上次录入：${formatDate(existing.enrolledAtWall)}）" else "",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp,
@@ -306,15 +306,23 @@ private fun EnrollmentCamera(
         else -> Color(0xFFCBD5E1)
     }
 
-    val previewModifier = Modifier
-        .fillMaxWidth()
-        .aspectRatio(if (orientationKey == "portrait") 3f / 4f else 4f / 3f)
+    // 竖屏顶部信息栏占位较多：限制预览高度，让下方步骤、状态与提示不用滑动即可看到
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    val portraitPreviewHeight = (screenHeight * 0.50f)
+        .coerceAtMost((screenHeight - 370.dp).coerceAtLeast(0.dp))
+        .coerceAtLeast(220.dp)
+    val previewModifier = (if (orientationKey == "portrait") {
+        Modifier.height(portraitPreviewHeight).aspectRatio(3f / 4f)
+    } else {
+        Modifier.fillMaxWidth().aspectRatio(4f / 3f)
+    })
         .clip(RoundedCornerShape(16.dp))
         .background(Color.Black)
 
     val previewContent: @Composable () -> Unit = {
-        Box(modifier = previewModifier) {
-            AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(modifier = previewModifier) {
+                AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val boxW = size.width
                 val boxH = size.height
@@ -328,82 +336,70 @@ private fun EnrollmentCamera(
                 val cLeft = (boxW - cw) / 2f
                 val cTop = (boxH - ch) / 2f
 
-                val target = EnrollmentGate.targetRatio(orientationKey)
-                val gw = cw * target
-                val gh = gw * EnrollmentGate.GUIDE_HEIGHT_FACTOR
-                val gcx = cLeft + cw * EnrollmentGate.guideCenterX(orientationKey)
-                val gcy = cTop + ch * EnrollmentGate.guideCenterY(orientationKey)
-                val left = gcx - gw / 2f
-                val top = gcy - gh / 2f
-                val right = gcx + gw / 2f
-                val bottom = gcy + gh / 2f
-                val rc = min(gw, gh) * 0.24f
-
-                // 框外轻压暗
-                val scrim = Color.Black.copy(alpha = 0.25f)
-                drawRect(scrim, Offset(0f, 0f), GeometrySize(boxW, top.coerceAtLeast(0f)))
-                drawRect(scrim, Offset(0f, bottom), GeometrySize(boxW, (boxH - bottom).coerceAtLeast(0f)))
-                drawRect(scrim, Offset(0f, top), GeometrySize(left.coerceAtLeast(0f), gh))
-                drawRect(scrim, Offset(right, top), GeometrySize((boxW - right).coerceAtLeast(0f), gh))
-
-                val outlineColor = when {
-                    savedBaseline != null || passed -> GuideGreen
-                    haveFace -> GuideAmber
-                    else -> Color.White
-                }
-
-                // 取景框：细线圆角矩形 + 四角加粗角标
-                drawRoundRect(
-                    color = outlineColor.copy(alpha = 0.4f),
-                    topLeft = Offset(left, top),
-                    size = GeometrySize(gw, gh),
-                    cornerRadius = CornerRadius(rc, rc),
-                    style = Stroke(width = 1.5.dp.toPx()),
-                )
-                val bracketWidth = 5.dp.toPx()
-                val d = rc * 2f
-                drawArc(outlineColor, 180f, 90f, false, Offset(left, top), GeometrySize(d, d), style = Stroke(bracketWidth, cap = StrokeCap.Round))
-                drawArc(outlineColor, 270f, 90f, false, Offset(right - d, top), GeometrySize(d, d), style = Stroke(bracketWidth, cap = StrokeCap.Round))
-                drawArc(outlineColor, 0f, 90f, false, Offset(right - d, bottom - d), GeometrySize(d, d), style = Stroke(bracketWidth, cap = StrokeCap.Round))
-                drawArc(outlineColor, 90f, 90f, false, Offset(left, bottom - d), GeometrySize(d, d), style = Stroke(bracketWidth, cap = StrokeCap.Round))
-
-                // 保持计时进度：沿取景框描边顺时针填充
-                if (passed && progress > 0f) {
-                    val path = Path().apply {
-                        addRoundRect(RoundRect(Rect(left, top, right, bottom), CornerRadius(rc, rc)))
-                    }
-                    val pm = PathMeasure()
-                    pm.setPath(path, false)
-                    val dest = Path()
-                    pm.getSegment(0f, pm.length * progress, dest, true)
-                    drawPath(dest, GuideGreen, style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round))
-                }
-
-                // 眼睛水平参考线（虚线）
-                if (savedBaseline == null) {
-                    val dash = 9.dp.toPx()
-                    val gap = 7.dp.toPx()
-                    var x = left + rc + 6.dp.toPx()
-                    val endX = right - rc - 6.dp.toPx()
-                    val lineColor = outlineColor.copy(alpha = 0.45f)
-                    while (x < endX) {
-                        drawLine(lineColor, Offset(x, gcy), Offset(min(x + dash, endX), gcy), strokeWidth = 1.5.dp.toPx(), cap = StrokeCap.Round)
-                        x += dash + gap
-                    }
-                }
-
-                // 当前检出人脸中心：小十字 + 小圆点（前置预览为镜像，横坐标取反）
+                // 动态引导框：跟随检出人脸的位置，只校验大小 / 角度 / 不贴边，不再要求固定在画面中心
                 val m = live
-                if (m != null && savedBaseline == null && !passed) {
-                    val fx = cLeft + cw * (1f - m.centerXRatio)
-                    val fy = cTop + ch * m.centerYRatio
-                    val markerColor = GuideAmber
-                    val r = 5.dp.toPx()
-                    drawCircle(markerColor, radius = 3.dp.toPx(), center = Offset(fx, fy))
-                    drawLine(markerColor, Offset(fx - r, fy), Offset(fx - r * 0.35f, fy), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-                    drawLine(markerColor, Offset(fx + r * 0.35f, fy), Offset(fx + r, fy), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-                    drawLine(markerColor, Offset(fx, fy - r), Offset(fx, fy - r * 0.35f), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-                    drawLine(markerColor, Offset(fx, fy + r * 0.35f), Offset(fx, fy + r), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+                if (m != null) {
+                    val gw = cw * EnrollmentGate.targetWidthFraction(orientationKey)
+                    val gh = gw * EnrollmentGate.GUIDE_HEIGHT_FACTOR
+                    // 前置预览为镜像，横坐标取反
+                    val gcx = cLeft + cw * (1f - m.centerXRatio)
+                    val gcy = cTop + ch * m.centerYRatio
+                    val left = gcx - gw / 2f
+                    val top = gcy - gh / 2f
+                    val right = gcx + gw / 2f
+                    val bottom = gcy + gh / 2f
+                    val rc = min(gw, gh) * 0.24f
+                    val clampTop = top.coerceIn(0f, boxH)
+                    val clampBottom = bottom.coerceIn(0f, boxH)
+
+                    // 框外轻压暗
+                    val scrim = Color.Black.copy(alpha = 0.25f)
+                    drawRect(scrim, Offset(0f, 0f), GeometrySize(boxW, clampTop))
+                    drawRect(scrim, Offset(0f, clampBottom), GeometrySize(boxW, (boxH - clampBottom).coerceAtLeast(0f)))
+                    drawRect(scrim, Offset(0f, clampTop), GeometrySize(left.coerceIn(0f, boxW), (clampBottom - clampTop).coerceAtLeast(0f)))
+                    drawRect(scrim, Offset(right.coerceIn(0f, boxW), clampTop), GeometrySize((boxW - right).coerceIn(0f, boxW), (clampBottom - clampTop).coerceAtLeast(0f)))
+
+                    val outlineColor = if (savedBaseline != null || passed) GuideGreen else GuideAmber
+
+                    // 取景框：细线圆角矩形 + 四角加粗角标
+                    drawRoundRect(
+                        color = outlineColor.copy(alpha = 0.4f),
+                        topLeft = Offset(left, top),
+                        size = GeometrySize(gw, gh),
+                        cornerRadius = CornerRadius(rc, rc),
+                        style = Stroke(width = 1.5.dp.toPx()),
+                    )
+                    val bracketWidth = 5.dp.toPx()
+                    val d = rc * 2f
+                    drawArc(outlineColor, 180f, 90f, false, Offset(left, top), GeometrySize(d, d), style = Stroke(bracketWidth, cap = StrokeCap.Round))
+                    drawArc(outlineColor, 270f, 90f, false, Offset(right - d, top), GeometrySize(d, d), style = Stroke(bracketWidth, cap = StrokeCap.Round))
+                    drawArc(outlineColor, 0f, 90f, false, Offset(right - d, bottom - d), GeometrySize(d, d), style = Stroke(bracketWidth, cap = StrokeCap.Round))
+                    drawArc(outlineColor, 90f, 90f, false, Offset(left, bottom - d), GeometrySize(d, d), style = Stroke(bracketWidth, cap = StrokeCap.Round))
+
+                    // 保持计时进度：沿取景框描边顺时针填充
+                    if (passed && progress > 0f) {
+                        val path = Path().apply {
+                            addRoundRect(RoundRect(Rect(left, top, right, bottom), CornerRadius(rc, rc)))
+                        }
+                        val pm = PathMeasure()
+                        pm.setPath(path, false)
+                        val dest = Path()
+                        pm.getSegment(0f, pm.length * progress, dest, true)
+                        drawPath(dest, GuideGreen, style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round))
+                    }
+
+                    // 眼睛水平参考线（虚线）
+                    if (savedBaseline == null) {
+                        val dash = 9.dp.toPx()
+                        val gap = 7.dp.toPx()
+                        var x = left + rc + 6.dp.toPx()
+                        val endX = right - rc - 6.dp.toPx()
+                        val lineColor = outlineColor.copy(alpha = 0.45f)
+                        while (x < endX) {
+                            drawLine(lineColor, Offset(x, gcy), Offset(min(x + dash, endX), gcy), strokeWidth = 1.5.dp.toPx(), cap = StrokeCap.Round)
+                            x += dash + gap
+                        }
+                    }
                 }
             }
             // 底部状态胶囊
@@ -430,6 +426,7 @@ private fun EnrollmentCamera(
                     }
                 }
             }
+        }
         }
     }
 
@@ -484,7 +481,7 @@ private fun EnrollmentCamera(
                     }
                 } else {
                     Text(
-                        "· 脸部完整放进取景框，大小贴近框的宽度\n· 眼睛对齐中间的水平虚线\n· 画面里只能有一个人，保持 10 秒不乱动",
+                        "· 让孩子自然坐在平时观看的位置，脸完整出现在画面里\n· 保持约 45 厘米距离，让脸的大小贴近跟随面部的框\n· 画面里只能有一个人，保持 10 秒不乱动",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                         lineHeight = 20.sp,

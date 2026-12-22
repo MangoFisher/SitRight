@@ -11,7 +11,7 @@ import org.junit.Test
 
 class EnrollmentGateTest {
 
-    /** 横屏合格样本：ratio≈15%，正脸、居中、位于 (50%, 60%) */
+    /** 合格样本：ratio≈15%，正脸、完整位于画面内 */
     private fun good(
         ratio: Float = 0.15f,
         roll: Float = 1f,
@@ -64,21 +64,26 @@ class EnrollmentGateTest {
     }
 
     @Test
-    fun `off center face is rejected`() {
-        assertEquals(GateIssue.OFF_CENTER, EnrollmentGate.check(good(cx = 0.60f), "landscape"))
-        assertEquals(GateIssue.OFF_CENTER, EnrollmentGate.check(good(cy = 0.72f), "landscape"))
-        assertNull(EnrollmentGate.check(good(cx = 0.56f, cy = 0.67f), "landscape"))
+    fun `off center face inside frame is accepted`() {
+        // 不再要求固定在画面中心：脸完整在画面内即可
+        assertNull(EnrollmentGate.check(good(cx = 0.32f, cy = 0.55f), "landscape"))
+        // 竖屏、摄像头在长边时，孩子自然坐在屏幕正前方，脸会偏在画面一侧
+        assertNull(EnrollmentGate.check(good(ratio = 0.15f, cx = 0.35f, cy = 0.50f), "portrait"))
+        // 但贴边仍拒绝（竖屏宽度占比 = 15% × 4/3 = 20%，右边缘 0.92 + 0.10 > 0.98）
+        assertEquals(GateIssue.EDGE, EnrollmentGate.check(good(ratio = 0.15f, cx = 0.92f, cy = 0.50f), "portrait"))
     }
 
     @Test
-    fun `portrait gate uses its own target ratio and center`() {
-        assertEquals(0.20f, EnrollmentGate.targetRatio("portrait"), 0.0001f)
-        assertEquals(0.150f, EnrollmentGate.targetRatio("landscape"), 0.0001f)
+    fun `portrait and landscape share the long-edge target ratio`() {
+        assertEquals(0.150f, EnrollmentGate.TARGET_RATIO, 0.0001f)
+        assertEquals(0.150f, EnrollmentGate.targetWidthFraction("landscape"), 0.0001f)
+        assertEquals(0.20f, EnrollmentGate.targetWidthFraction("portrait"), 0.0001f)
 
-        val portraitGood = good(ratio = 0.20f, cx = 0.50f, cy = 0.55f)
+        val portraitGood = good(ratio = 0.15f, cx = 0.35f, cy = 0.50f)
         assertNull(EnrollmentGate.check(portraitGood, "portrait"))
-        // 横屏的 0.15 在竖屏目标下太远
-        assertEquals(GateIssue.TOO_FAR, EnrollmentGate.check(good(ratio = 0.15f, cx = 0.50f, cy = 0.55f), "portrait"))
+        // 竖屏与横屏使用同一目标：0.15 合格，0.125 太远，0.18 太近
+        assertEquals(GateIssue.TOO_FAR, EnrollmentGate.check(good(ratio = 0.125f, cx = 0.35f, cy = 0.50f), "portrait"))
+        assertEquals(GateIssue.TOO_CLOSE, EnrollmentGate.check(good(ratio = 0.18f, cx = 0.35f, cy = 0.50f), "portrait"))
     }
 
     @Test

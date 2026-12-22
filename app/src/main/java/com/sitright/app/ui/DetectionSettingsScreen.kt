@@ -80,7 +80,8 @@ fun DetectionSettingsScreen(
                 StepperRow(
                     label = "连续确认时长",
                     hint = "违规需持续这么久才计一次",
-                    valueText = "${config.confirmMs / 1000} s",
+                    valueText = "${config.confirmMs / 1000}",
+                    unit = "秒",
                     onMinus = { update { it.copy(confirmMs = (it.confirmMs - 1000).coerceAtLeast(3000)) } },
                     onPlus = { update { it.copy(confirmMs = (it.confirmMs + 1000).coerceAtMost(10000)) } },
                     minusEnabled = config.confirmMs > 3000,
@@ -89,7 +90,8 @@ fun DetectionSettingsScreen(
                 StepperRow(
                     label = "提醒冷却时间",
                     hint = "一次提醒后多久内不重复计数",
-                    valueText = "${config.cooldownMs / 1000} s",
+                    valueText = "${config.cooldownMs / 1000}",
+                    unit = "秒",
                     onMinus = { update { it.copy(cooldownMs = (it.cooldownMs - 10_000).coerceAtLeast(10_000)) } },
                     onPlus = { update { it.copy(cooldownMs = (it.cooldownMs + 10_000).coerceAtMost(120_000)) } },
                     minusEnabled = config.cooldownMs > 10_000,
@@ -98,7 +100,8 @@ fun DetectionSettingsScreen(
                 StepperRow(
                     label = "恢复判定时长",
                     hint = "姿势恢复这么久后遮罩自动消失",
-                    valueText = "${config.recoverMs / 1000} s",
+                    valueText = "${config.recoverMs / 1000}",
+                    unit = "秒",
                     onMinus = { update { it.copy(recoverMs = (it.recoverMs - 1000).coerceAtLeast(2000)) } },
                     onPlus = { update { it.copy(recoverMs = (it.recoverMs + 1000).coerceAtMost(5000)) } },
                     minusEnabled = config.recoverMs > 2000,
@@ -113,7 +116,8 @@ fun DetectionSettingsScreen(
                 StepperRow(
                     label = "提醒次数上限",
                     hint = "达到后进入强制休息",
-                    valueText = "${config.reminderLimit} 次",
+                    valueText = "${config.reminderLimit}",
+                    unit = "次",
                     onMinus = { update { it.copy(reminderLimit = (it.reminderLimit - 1).coerceAtLeast(1)) } },
                     onPlus = { update { it.copy(reminderLimit = (it.reminderLimit + 1).coerceAtMost(10)) } },
                     minusEnabled = config.reminderLimit > 1,
@@ -121,7 +125,8 @@ fun DetectionSettingsScreen(
                 )
                 StepperRow(
                     label = "强制休息时长",
-                    valueText = "${config.forcedRestMs / 60_000} 分钟",
+                    valueText = "${config.forcedRestMs / 60_000}",
+                    unit = "分钟",
                     onMinus = { update { it.copy(forcedRestMs = (it.forcedRestMs - 60_000).coerceAtLeast(60_000)) } },
                     onPlus = { update { it.copy(forcedRestMs = (it.forcedRestMs + 60_000).coerceAtMost(30 * 60_000L)) } },
                     minusEnabled = config.forcedRestMs > 60_000,
@@ -130,7 +135,8 @@ fun DetectionSettingsScreen(
                 StepperRow(
                     label = "离开后清零次数",
                     hint = "离开受管应用超过该时长，本次提醒次数清零",
-                    valueText = "${config.leaveResetMs / 60_000} 分钟",
+                    valueText = "${config.leaveResetMs / 60_000}",
+                    unit = "分钟",
                     onMinus = { update { it.copy(leaveResetMs = (it.leaveResetMs - 60_000).coerceAtLeast(60_000)) } },
                     onPlus = { update { it.copy(leaveResetMs = (it.leaveResetMs + 60_000).coerceAtMost(10 * 60_000L)) } },
                     minusEnabled = config.leaveResetMs > 60_000,

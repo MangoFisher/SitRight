@@ -12,7 +12,7 @@ data class ChildProfile(
  * 各指标的录入中位数，以及离散度 MAD（用于判断录入是否稳定）。
  */
 data class Baseline(
-    /** 人脸宽占比（视距基准） */
+    /** 人脸宽占比（人脸宽度 / 画面长边，视距基准；横竖屏统一口径） */
     val ratio: Float,
     /** 头部左右倾斜角（度） */
     val rollDeg: Float,

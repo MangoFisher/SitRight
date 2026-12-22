@@ -100,7 +100,8 @@ fun TimeLimitScreen(repo: SettingsRepository, onBack: () -> Unit) {
                 StepperRow(
                     label = "每日上限",
                     hint = "累计观看达到上限后常驻遮罩，需家长密码解锁；5 分钟以内可按 1 分钟微调",
-                    valueText = formatMinutes(config.dailyLimitMs),
+                    valueText = "${config.dailyLimitMs / 60_000}",
+                    unit = "分钟",
                     onMinus = { update { it.copy(dailyLimitMs = dailyLimitMinus(it.dailyLimitMs)) } },
                     onPlus = { update { it.copy(dailyLimitMs = dailyLimitPlus(it.dailyLimitMs)) } },
                     minusEnabled = config.dailyLimitMs > MIN_DAILY_LIMIT_MS,
@@ -207,15 +208,4 @@ internal fun dailyLimitPlus(currentMs: Long): Long {
     val cur = (currentMs / 60_000L).coerceAtLeast(1L)
     val next = if (cur < 5L) cur + 1L else cur + 5L
     return next.coerceAtMost(240L) * 60_000L
-}
-
-private fun formatMinutes(ms: Long): String {
-    val totalMin = ms / 60_000L
-    val h = totalMin / 60
-    val m = totalMin % 60
-    return when {
-        h > 0 && m > 0 -> "${h} 小时 ${m} 分钟"
-        h > 0 -> "${h} 小时"
-        else -> "${m} 分钟"
-    }
 }

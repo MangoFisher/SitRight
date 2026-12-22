@@ -58,6 +58,11 @@ class ProfileStore private constructor(context: Context) :
             // 旧基准不再可比，清空基准要求重新录入（档案本身保留）。
             db.execSQL("DELETE FROM baselines")
         }
+        if (oldVersion < 3) {
+            // v3：ratio 由“人脸宽 / 旋转后画面宽”改为“人脸宽 / 画面长边”，横竖屏统一口径。
+            // 横屏画面宽即长边，数值不变；竖屏渲染宽为短边，按 3/4 换算。
+            db.execSQL("UPDATE baselines SET ratio = ratio * 0.75, ratio_mad = ratio_mad * 0.75 WHERE orientation = 'portrait'")
+        }
     }
 
     fun listProfiles(): List<ChildProfile> {
@@ -153,7 +158,7 @@ class ProfileStore private constructor(context: Context) :
 
     companion object {
         private const val DB_NAME = "profiles.db"
-        private const val DB_VERSION = 2
+        private const val DB_VERSION = 3
 
         @Volatile
         private var instance: ProfileStore? = null

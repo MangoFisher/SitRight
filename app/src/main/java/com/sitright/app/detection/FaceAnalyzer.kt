@@ -2,13 +2,13 @@ package com.sitright.app.detection
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Matrix
 import android.os.SystemClock
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.components.containers.NormalizedLandmark
 import com.google.mediapipe.tasks.core.BaseOptions
-import com.google.mediapipe.tasks.vision.core.ImageProcessingOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.facelandmarker.FaceLandmarker
 import com.sitright.app.model.FaceMetrics
@@ -34,12 +34,13 @@ class FaceAnalyzer(
     override fun analyze(image: ImageProxy) {
         try {
             val lm = landmarker ?: createLandmarker().also { landmarker = it }
-            val bitmap = toBitmap(image)
+            val rotationDegrees = image.imageInfo.rotationDegrees
+            // 自行把原始帧旋转到与屏幕方向一致再交给 MediaPipe，避免竖屏/前摄旋转元数据导致
+            // 检测不到人脸或头部姿态矩阵仍停留在未旋转坐标系（竖屏始终判成歪头）。
+            val bitmap = rotateToUpright(toBitmap(image), rotationDegrees)
             val mpImage = BitmapImageBuilder(bitmap).build()
-            val options = ImageProcessingOptions.builder()
-                .setRotationDegrees(image.imageInfo.rotationDegrees)
-                .build()
-            val result = lm.detect(mpImage, options)
+            val (rotatedWidth, rotatedHeight) = rotatedFrameSize(image.width, image.height, rotationDegrees)
+            val result = lm.detect(mpImage)
             val now = clock()
             val faces = result.faceLandmarks()
             if (faces.isEmpty()) {
@@ -73,7 +74,8 @@ class FaceAnalyzer(
                 val angles = headAngles(pts, matrices?.getOrNull(i))
                 bestArea = area
                 best = FaceMetrics(
-                    ratio = w,
+                    // w 是相对旋转后画面宽度的占比；统一换算为相对画面长边的占比
+                    ratio = longEdgeNormalizedWidth(w, rotatedWidth, rotatedHeight),
                     rollDeg = angles.roll,
                     pitchDeg = angles.pitch,
                     yawDeg = angles.yaw,
@@ -191,6 +193,15 @@ class FaceAnalyzer(
     }
 
     // ---------- ImageProxy -> Bitmap ----------
+
+    private fun rotateToUpright(src: Bitmap, rotationDegrees: Int): Bitmap {
+        val normalized = ((rotationDegrees % 360) + 360) % 360
+        if (normalized == 0) return src
+        val matrix = Matrix().apply { postRotate(normalized.toFloat()) }
+        val rotated = Bitmap.createBitmap(src, 0, 0, src.width, src.height, matrix, true)
+        if (rotated !== src) src.recycle()
+        return rotated
+    }
 
     private fun toBitmap(image: ImageProxy): Bitmap {
         val plane = image.planes[0]
