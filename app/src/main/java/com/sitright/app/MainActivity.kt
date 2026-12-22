@@ -28,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.sitright.app.data.PinManager
 import com.sitright.app.data.SettingsRepository
 import com.sitright.app.service.ForegroundAppMonitor
@@ -63,7 +65,6 @@ private fun AppRoot() {
     val monitor = remember { ForegroundAppMonitor(ctx) }
 
     var hasPin by remember { mutableStateOf(pin.hasPin()) }
-    var unlocked by remember { mutableStateOf(false) }
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
     var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
@@ -72,18 +73,24 @@ private fun AppRoot() {
             onDone = { newPin ->
                 pin.setPin(newPin)
                 hasPin = true
-                unlocked = true
             }
         )
         return
+    }
+
+    // App 退到后台 / 锁屏：取消未完成的验证并回到首页，重新进入设置必须再次输入 PIN
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        pendingAction = null
+        screen = Screen.Home
     }
 
     BackHandler(enabled = screen != Screen.Home) {
         screen = if (screen is Screen.Enrollment) Screen.Profiles else Screen.Home
     }
 
+    // PIN 验证统一收口在首页：每次受保护入口都重新验证，不做会话级免密
     val requirePin: (() -> Unit) -> Unit = { action ->
-        if (unlocked) action() else pendingAction = action
+        pendingAction = action
     }
 
     val current = screen
@@ -118,7 +125,6 @@ private fun AppRoot() {
             verify = { pin.verify(it) },
             onVerified = {
                 pendingAction = null
-                unlocked = true
                 action()
             },
             onDismiss = { pendingAction = null },
