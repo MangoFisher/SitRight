@@ -55,6 +55,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sitright.app.data.PinManager
 import com.sitright.app.data.ProfileStore
 import com.sitright.app.data.SettingsRepository
 import com.sitright.app.service.ForegroundAppMonitor
@@ -81,6 +82,10 @@ fun HomeScreen(
 
     var refreshTick by remember { mutableIntStateOf(0) }
     var showStopConfirm by remember { mutableStateOf(false) }
+    var showChangePin by remember { mutableStateOf(false) }
+    var pinChanged by remember { mutableStateOf(false) }
+    var permsExpanded by remember { mutableStateOf(false) }
+    val pinManager = remember { PinManager.get(ctx) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refreshTick++ }
 
     val cameraGranted = remember(refreshTick) {
@@ -122,6 +127,25 @@ fun HomeScreen(
         repo.setGuardEnabled(true)
         GuardService.start(ctx)
     }
+
+    val permItems = listOf(
+        PermItemSpec("相机", "前置摄像头检测视距与坐姿", cameraGranted) {
+            permLauncher.launch(arrayOf(Manifest.permission.CAMERA))
+        },
+        PermItemSpec("悬浮窗", "显示提醒遮罩与时长锁", overlayGranted) {
+            openOverlaySettings(ctx)
+        },
+        PermItemSpec("使用情况访问", "识别受管应用是否在前台", usageGranted) {
+            openUsageAccessSettings(ctx)
+        },
+        PermItemSpec("通知", "常驻守护通知", notifGranted) {
+            if (Build.VERSION.SDK_INT >= 33) {
+                permLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+            }
+        },
+    )
+    val missingPerms = permItems.filter { !it.granted }
+    val grantedPerms = permItems.filter { it.granted }
 
     ScreenScaffold(
         title = "SitRight",
@@ -196,7 +220,7 @@ fun HomeScreen(
                                 Column {
                                     Text("今日时长限制已解除", color = AccentAmber, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        "今天剩余时间不会再触发时长锁，明天 00:00 自动恢复；可在设置中「重置今日已观看时长」立即恢复限额",
+                                        "今天剩余时间不会再触发时长锁，明天 00:00 自动恢复；可在「时长限制」中「重置今日已观看时长」立即恢复限额",
                                         color = Color(0xFFE7C87A),
                                         fontSize = 11.sp,
                                         lineHeight = 15.sp,
@@ -277,19 +301,56 @@ fun HomeScreen(
                         fontWeight = FontWeight.Medium,
                     )
                 }
-                Spacer(Modifier.height(6.dp))
-                PermissionItem("相机", "前置摄像头检测视距与坐姿", cameraGranted) {
-                    permLauncher.launch(arrayOf(Manifest.permission.CAMERA))
+                Spacer(Modifier.height(8.dp))
+                // 未授权的项始终展开展示
+                missingPerms.forEach { item ->
+                    PermissionItem(item.title, item.desc, granted = false, onFix = item.onFix)
                 }
-                PermissionItem("悬浮窗", "显示提醒遮罩与时长锁", overlayGranted) {
-                    openOverlaySettings(ctx)
-                }
-                PermissionItem("使用情况访问", "识别受管应用是否在前台", usageGranted) {
-                    openUsageAccessSettings(ctx)
-                }
-                PermissionItem("通知", "常驻守护通知", notifGranted) {
-                    if (Build.VERSION.SDK_INT >= 33) {
-                        permLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+                if (grantedPerms.isNotEmpty()) {
+                    // 已授权的项折叠为一行摘要，点击可展开/收起查看
+                    Surface(
+                        onClick = { permsExpanded = !permsExpanded },
+                        color = Color.Transparent,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(vertical = 4.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(26.dp)
+                                    .clip(RoundedCornerShape(9.dp))
+                                    .background(Color(0xFF143524)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("✓", color = AccentGreen, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(Modifier.width(9.dp))
+                            Text(
+                                if (missingPerms.isEmpty()) {
+                                    "${grantedPerms.size} 项权限均已授予，无需处理"
+                                } else {
+                                    "已授权 ${grantedPerms.size} 项"
+                                },
+                                color = AccentGreen,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                if (permsExpanded) "收起 ▴" else "展开 ▾",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                    }
+                    if (permsExpanded) {
+                        grantedPerms.forEach { item ->
+                            PermissionItem(item.title, item.desc, granted = true, onFix = item.onFix)
+                        }
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 10.dp))
@@ -315,12 +376,18 @@ fun HomeScreen(
                     requirePin { onOpen(Screen.ManagedApps) }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), modifier = Modifier.padding(start = 58.dp))
-                NavRow("◐", "检测与提醒设置", "每日上限 ${if (config.dailyLimitEnabled) formatHomeMinutes(config.dailyLimitMs) else "关闭"} · 提醒上限 ${config.reminderLimit} 次") {
-                    requirePin { onOpen(Screen.Settings) }
+                NavRow("◐", "规则与提醒", "提醒上限 ${config.reminderLimit} 次 · 强制休息 ${config.forcedRestMs / 60_000} 分钟") {
+                    requirePin { onOpen(Screen.Detection) }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), modifier = Modifier.padding(start = 58.dp))
-                NavRow("◷", "时长限制", if (config.dailyLimitEnabled) "每日 ${config.dailyLimitMs / 60_000} 分钟" else "已关闭") {
-                    requirePin { onOpen(Screen.Settings) }
+                NavRow(
+                    "◷",
+                    "时长限制",
+                    if (!config.dailyLimitEnabled) "已关闭" else "每日 ${config.dailyLimitMs / 60_000} 分钟" +
+                        (if (extraMs > 0L) " · 已加时 ${extraMs / 60_000} 分钟" else "") +
+                        (if (dailyUnlocked) " · 今日已解除" else ""),
+                ) {
+                    requirePin { onOpen(Screen.TimeLimit) }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), modifier = Modifier.padding(start = 58.dp))
                 NavRow("◉", "孩子坐姿档案与基准", profileSummary) {
@@ -329,6 +396,10 @@ fun HomeScreen(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), modifier = Modifier.padding(start = 58.dp))
                 NavRow("☰", "提醒记录", "查看") {
                     requirePin { onOpen(Screen.Records) }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), modifier = Modifier.padding(start = 58.dp))
+                NavRow("⚙", "家长密码", "修改 6 位家长密码") {
+                    requirePin { showChangePin = true }
                 }
             }
 
@@ -340,6 +411,27 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
             )
         }
+    }
+
+    if (showChangePin) {
+        ChangePinDialog(
+            pinManager = pinManager,
+            onDone = {
+                showChangePin = false
+                pinChanged = true
+            },
+            onDismiss = { showChangePin = false },
+        )
+    }
+    if (pinChanged) {
+        AlertDialog(
+            onDismissRequest = { pinChanged = false },
+            shape = RoundedCornerShape(24.dp),
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("家长密码已修改", style = MaterialTheme.typography.titleMedium) },
+            text = { Text("下次解锁、进入设置与切换档案时请使用新密码。", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            confirmButton = { TextButton(onClick = { pinChanged = false }) { Text("知道了") } },
+        )
     }
 
     if (showStopConfirm) {
@@ -388,6 +480,13 @@ private fun StatDivider() {
             .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
     )
 }
+
+private data class PermItemSpec(
+    val title: String,
+    val desc: String,
+    val granted: Boolean,
+    val onFix: () -> Unit,
+)
 
 @Composable
 private fun PermissionItem(title: String, desc: String, granted: Boolean, onFix: () -> Unit) {

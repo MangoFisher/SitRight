@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -316,3 +317,17 @@ fun PinVerifyDialog(
 }
 
 fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)
+
+private val ActionOrangeColor = Color(0xFFF59E0B)
+
+/** 橙色描边操作按钮（重置/修改密码等需要家长留意的操作）。 */
+@Composable
+fun OrangeOutlinedButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    androidx.compose.material3.OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.height(48.dp),
+        shape = RoundedCornerShape(14.dp),
+        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = ActionOrangeColor),
+        border = BorderStroke(1.2.dp, ActionOrangeColor.copy(alpha = 0.85f)),
+    ) { Text(text, fontWeight = FontWeight.SemiBold) }
+}

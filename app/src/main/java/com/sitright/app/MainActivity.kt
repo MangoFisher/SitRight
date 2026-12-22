@@ -38,7 +38,8 @@ import com.sitright.app.ui.PinVerifyDialog
 import com.sitright.app.ui.ProfileListScreen
 import com.sitright.app.ui.RecordsScreen
 import com.sitright.app.ui.Screen
-import com.sitright.app.ui.SettingsScreen
+import com.sitright.app.ui.DetectionSettingsScreen
+import com.sitright.app.ui.TimeLimitScreen
 import com.sitright.app.ui.SitRightTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -94,7 +95,11 @@ private fun AppRoot() {
             requirePin = requirePin,
         )
         Screen.ManagedApps -> ManagedAppsScreen(repo = repo, onBack = { screen = Screen.Home })
-        Screen.Settings -> SettingsScreen(repo = repo, onBack = { screen = Screen.Home })
+        Screen.Detection -> DetectionSettingsScreen(
+            repo = repo,
+            onBack = { screen = Screen.Home },
+        )
+        Screen.TimeLimit -> TimeLimitScreen(repo = repo, onBack = { screen = Screen.Home })
         Screen.Profiles -> ProfileListScreen(
             onBack = { screen = Screen.Home },
             onEnroll = { p -> screen = Screen.Enrollment(p.id, p.name) },

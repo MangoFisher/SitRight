@@ -68,7 +68,7 @@ class SettingsRepository private constructor(context: Context) {
             reminderLimit = prefs.getInt(KEY_REMINDER_LIMIT, d.reminderLimit),
             forcedRestMs = prefs.getLong(KEY_FORCED_REST_MS, d.forcedRestMs),
             leaveResetMs = prefs.getLong(KEY_LEAVE_RESET_MS, d.leaveResetMs),
-            // 设置页已移除“启用每日时长限制”开关，固定开启（忽略历史持久化的关闭值）
+            // 界面（首页「时长限制」页）已移除“启用每日时长限制”开关，固定开启（忽略历史持久化的关闭值）
             dailyLimitEnabled = true,
             dailyLimitMs = prefs.getLong(KEY_DAILY_LIMIT_MS, d.dailyLimitMs),
             expiryWarningEnabled = prefs.getBoolean(KEY_EXPIRY_WARN, d.expiryWarningEnabled),

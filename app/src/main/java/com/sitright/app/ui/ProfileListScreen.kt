@@ -65,7 +65,7 @@ fun ProfileListScreen(
         ) {
             item {
                 Text(
-                    "每个孩子录入一套自己的基准（横屏 / 竖屏分开）。检测时按当前档案的基准判断偏离量；不存图像、不存人脸特征。平板换位置或孩子明显长高后请重新录入。",
+                    "每个孩子录入一套自己的基准坐姿（横屏 / 竖屏分开）。检测时按当前档案的基准判断偏离量；不存图像、不存人脸特征。平板换位置或孩子明显长高后请重新录入。",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
                 )
