@@ -1,5 +1,7 @@
 package com.sitright.app.ui
 
+import com.sitright.app.tr
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -99,20 +101,29 @@ fun HomeScreen(
     }
     val activeProfileId by repo.activeProfileId.collectAsStateWithLifecycle()
     val profileStore = remember { ProfileStore.get(ctx) }
-    val profileSummary = remember(refreshTick, activeProfileId) {
-        val profile = profileStore.listProfiles().firstOrNull { it.id == activeProfileId }
-        if (profile == null) {
-            "未选择档案"
-        } else {
-            val land = profileStore.getBaseline(profile.id, "landscape")
-            val port = profileStore.getBaseline(profile.id, "portrait")
-            val marks = listOfNotNull(
-                land?.let { "横屏✓" },
-                port?.let { "竖屏✓" },
-            ).joinToString(" ")
-            "${profile.name} · " + if (marks.isEmpty()) "未录入基准" else marks
+    val profileState = remember(refreshTick, activeProfileId) {
+        val profiles = profileStore.listProfiles()
+        val profile = profiles.firstOrNull { it.id == activeProfileId }
+        when {
+            profiles.isEmpty() -> tr("还没有孩子档案 · 点击新建并录入基准", "No child profile yet · tap to create one and enroll a baseline") to true
+            profile == null -> tr("未选择档案 · 点击选择或新建", "No profile selected · tap to choose or create one") to true
+            else -> {
+                val land = profileStore.getBaseline(profile.id, "landscape")
+                val port = profileStore.getBaseline(profile.id, "portrait")
+                val marks = listOfNotNull(
+                    land?.let { tr("横屏✓", "Landscape ✓") },
+                    port?.let { tr("竖屏✓", "Portrait ✓") },
+                ).joinToString(" ")
+                if (marks.isEmpty()) {
+                    tr("%s · 未录入基准，点击开始录入", "%s · No baseline yet, tap to enroll", profile.name) to true
+                } else {
+                    "${profile.name} · $marks" to false
+                }
+            }
         }
     }
+    val profileSummary = profileState.first
+    val profileNeedsAttention = profileState.second
 
     val permLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -129,16 +140,16 @@ fun HomeScreen(
     }
 
     val permItems = listOf(
-        PermItemSpec("相机", "前置摄像头检测视距与坐姿", cameraGranted) {
+        PermItemSpec(tr("相机", "Camera"), tr("前置摄像头检测视距与坐姿", "Front camera checks distance and posture"), cameraGranted) {
             permLauncher.launch(arrayOf(Manifest.permission.CAMERA))
         },
-        PermItemSpec("悬浮窗", "显示提醒遮罩与时长锁", overlayGranted) {
+        PermItemSpec(tr("悬浮窗", "Overlay"), tr("显示提醒遮罩与时长锁", "Shows reminder overlays and time lock"), overlayGranted) {
             openOverlaySettings(ctx)
         },
-        PermItemSpec("使用情况访问", "识别受管应用是否在前台", usageGranted) {
+        PermItemSpec(tr("使用情况访问", "Usage access"), tr("识别受管应用是否在前台", "Detects when a managed app is in front"), usageGranted) {
             openUsageAccessSettings(ctx)
         },
-        PermItemSpec("通知", "常驻守护通知", notifGranted) {
+        PermItemSpec(tr("通知", "Notifications"), tr("常驻守护通知", "Persistent guarding notification"), notifGranted) {
             if (Build.VERSION.SDK_INT >= 33) {
                 permLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
             }
@@ -166,9 +177,9 @@ fun HomeScreen(
         ) {
             // ---------- 守护状态（主视觉卡片） ----------
             val statusText = when {
-                running -> "守护运行中"
-                guardEnabled -> "守护已中断，请重新开启"
-                else -> "守护未开启"
+                running -> tr("守护运行中", "Guarding is active")
+                guardEnabled -> tr("守护已中断，请重新开启", "Guarding was interrupted; please restart it")
+                else -> tr("守护未开启", "Guarding is off")
             }
             val statusColor = when {
                 running -> AccentGreen
@@ -218,9 +229,9 @@ fun HomeScreen(
                                 Text("!", color = AccentAmber, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                 Spacer(Modifier.width(8.dp))
                                 Column {
-                                    Text("今日时长限制已解除", color = AccentAmber, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(tr("今日时长限制已解除", "Today's time limit is unlocked"), color = AccentAmber, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        "今天剩余时间不会再触发时长锁，明天 00:00 自动恢复；可在「时长限制」中「重置今日已观看时长」立即恢复限额",
+                                        tr("今天剩余时间不会再触发时长锁，明天 00:00 自动恢复；可在「时长限制」中「重置今日已观看时长」立即恢复限额", "The time lock will not trigger again today and resets at 00:00 tomorrow. Use \"Reset today's watch time\" in Time limit to restore it now."),
                                         color = Color(0xFFE7C87A),
                                         fontSize = 11.sp,
                                         lineHeight = 15.sp,
@@ -233,22 +244,22 @@ fun HomeScreen(
                     // 三个数值：已观看 / 每日限额 / 已加时
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         StatBlock(
-                            label = "已观看",
-                            value = "${usedMs / 60_000} 分钟",
+                            label = tr("已观看", "Watched"),
+                            value = tr("%d 分钟", "%d min", usedMs / 60_000),
                             valueColor = Color.White,
                             modifier = Modifier.weight(1f),
                         )
                         StatDivider()
                         StatBlock(
-                            label = "每日限额",
-                            value = if (config.dailyLimitEnabled) "${config.dailyLimitMs / 60_000} 分钟" else "关闭",
+                            label = tr("每日限额", "Daily limit"),
+                            value = if (config.dailyLimitEnabled) tr("%d 分钟", "%d min", config.dailyLimitMs / 60_000) else tr("关闭", "Off"),
                             valueColor = Color.White,
                             modifier = Modifier.weight(1f),
                         )
                         StatDivider()
                         StatBlock(
-                            label = "已加时",
-                            value = "${extraMs / 60_000} 分钟",
+                            label = tr("已加时", "Added"),
+                            value = tr("%d 分钟", "%d min", extraMs / 60_000),
                             valueColor = if (extraMs > 0L) AccentBlue else Color.White,
                             modifier = Modifier.weight(1f),
                         )
@@ -261,25 +272,25 @@ fun HomeScreen(
                             shape = RoundedCornerShape(14.dp),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onBackground),
-                        ) { Text("停止守护（需家长密码）", fontWeight = FontWeight.SemiBold) }
+                        ) { Text(tr("停止守护（需家长密码）", "Stop guarding (PIN required)"), fontWeight = FontWeight.SemiBold) }
                     } else {
                         Button(
                             onClick = { startGuard() },
                             enabled = canStart,
                             modifier = Modifier.fillMaxWidth().height(50.dp),
                             shape = RoundedCornerShape(14.dp),
-                        ) { Text(if (guardEnabled) "重新开启守护" else "开启守护") }
+                        ) { Text(if (guardEnabled) tr("重新开启守护", "Restart guarding") else tr("开启守护", "Start guarding")) }
                         if (!canStart) {
                             Spacer(Modifier.height(10.dp))
                             val missing = buildList {
-                                if (!cameraGranted) add("相机权限")
-                                if (!overlayGranted) add("悬浮窗权限")
-                                if (!usageGranted) add("使用情况访问权限")
-                                if (!notifGranted) add("通知权限")
-                                if (!hasManagedApps) add("至少 1 个受管应用")
+                                if (!cameraGranted) add(tr("相机权限", "Camera permission"))
+                                if (!overlayGranted) add(tr("悬浮窗权限", "Overlay permission"))
+                                if (!usageGranted) add(tr("使用情况访问权限", "Usage access permission"))
+                                if (!notifGranted) add(tr("通知权限", "Notification permission"))
+                                if (!hasManagedApps) add(tr("至少 1 个受管应用", "At least 1 managed app"))
                             }.joinToString("、")
                             Text(
-                                "还差：$missing",
+                                tr("还差：%s", "Missing: %s", missing),
                                 color = AccentAmber,
                                 fontSize = 13.sp,
                                 textAlign = TextAlign.Center,
@@ -293,9 +304,9 @@ fun HomeScreen(
             // ---------- 权限 ----------
             AppCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("权限检查", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                    Text(tr("权限检查", "Permissions"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                     Text(
-                        if (missingPermCount == 0) "已全部完成" else "还差 $missingPermCount 项",
+                        if (missingPermCount == 0) tr("已全部完成", "All done") else tr("还差 %d 项", "%d missing", missingPermCount),
                         color = if (missingPermCount == 0) AccentGreen else AccentAmber,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
@@ -330,9 +341,9 @@ fun HomeScreen(
                             Spacer(Modifier.width(9.dp))
                             Text(
                                 if (missingPerms.isEmpty()) {
-                                    "${grantedPerms.size} 项权限均已授予，无需处理"
+                                    tr("%d 项权限均已授予，无需处理", "All %d permissions granted; nothing to do", grantedPerms.size)
                                 } else {
-                                    "已授权 ${grantedPerms.size} 项"
+                                    tr("已授权 %d 项", "%d granted", grantedPerms.size)
                                 },
                                 color = AccentGreen,
                                 fontSize = 13.sp,
@@ -340,7 +351,7 @@ fun HomeScreen(
                                 modifier = Modifier.weight(1f),
                             )
                             Text(
-                                if (permsExpanded) "收起 ▴" else "展开 ▾",
+                                if (permsExpanded) tr("收起 ▴", "Hide ▴") else tr("展开 ▾", "Show ▾"),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
@@ -355,7 +366,7 @@ fun HomeScreen(
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 10.dp))
                 Text(
-                    "建议允许 SitRight 自启动并关闭电池优化，否则守护服务可能被系统清理。",
+                    tr("建议允许 SitRight 自启动并关闭电池优化，否则守护服务可能被系统清理。", "Allow SitRight to auto-start and disable battery optimization, or the guard service may be stopped by the system."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                     lineHeight = 17.sp,
@@ -367,44 +378,48 @@ fun HomeScreen(
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                ) { Text("打开应用详情（自启动 / 电池优化）", fontSize = 14.sp) }
+                ) { Text(tr("打开应用详情（自启动 / 电池优化）", "Open app details (auto-start / battery)"), fontSize = 14.sp) }
             }
 
             // ---------- 功能入口 ----------
             AppCard(padding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)) {
-                NavRow("▣", "受管应用", "${config.managedPackages.size} 个") {
+                NavRow(
+                    glyph = "◉",
+                    title = tr("孩子坐姿档案与基准", "Child posture profiles & baseline"),
+                    summary = profileSummary,
+                    highlight = profileNeedsAttention,
+                    onClick = { requirePin { onOpen(Screen.Profiles) } },
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), modifier = Modifier.padding(start = 58.dp))
+                NavRow("▣", tr("受管应用", "Managed apps"), tr("%d 个", "%d apps", config.managedPackages.size)) {
                     requirePin { onOpen(Screen.ManagedApps) }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), modifier = Modifier.padding(start = 58.dp))
-                NavRow("◐", "规则与提醒", "提醒上限 ${config.reminderLimit} 次 · 强制休息 ${config.forcedRestMs / 60_000} 分钟") {
+                NavRow("◐", tr("规则与提醒", "Rules & reminders"), tr("提醒上限 %d 次 · 强制休息 %d 分钟", "Limit %d reminders · rest %d min", config.reminderLimit, config.forcedRestMs / 60_000)) {
                     requirePin { onOpen(Screen.Detection) }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), modifier = Modifier.padding(start = 58.dp))
                 NavRow(
                     "◷",
-                    "时长限制",
-                    if (!config.dailyLimitEnabled) "已关闭" else "每日 ${config.dailyLimitMs / 60_000} 分钟" +
-                        (if (extraMs > 0L) " · 已加时 ${extraMs / 60_000} 分钟" else "") +
-                        (if (dailyUnlocked) " · 今日已解除" else ""),
+                    tr("时长限制", "Time limit"),
+                    if (!config.dailyLimitEnabled) tr("已关闭", "Off") else tr("每日 %d 分钟", "%d min/day", config.dailyLimitMs / 60_000) +
+                        (if (extraMs > 0L) tr(" · 已加时 %d 分钟", " · +%d min added", extraMs / 60_000) else "") +
+                        (if (dailyUnlocked) tr(" · 今日已解除", " · unlocked today") else ""),
                 ) {
                     requirePin { onOpen(Screen.TimeLimit) }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), modifier = Modifier.padding(start = 58.dp))
-                NavRow("◉", "孩子坐姿档案与基准", profileSummary) {
-                    requirePin { onOpen(Screen.Profiles) }
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), modifier = Modifier.padding(start = 58.dp))
-                NavRow("☰", "提醒记录", "查看") {
+                NavRow("☰", tr("提醒记录", "Reminder history"), tr("查看", "View")) {
                     requirePin { onOpen(Screen.Records) }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), modifier = Modifier.padding(start = 58.dp))
-                NavRow("⚙", "家长密码", "修改 6 位家长密码") {
+                NavRow("⚙", tr("家长密码", "Parent PIN"), tr("修改 6 位家长密码", "Change 6-digit PIN")) {
                     requirePin { showChangePin = true }
                 }
             }
 
             Text(
-                "SitRight 不申请网络权限：画面只在设备本地分析，不保存、不上传。",
+                tr("SitRight 不申请网络权限：画面只在设备本地分析，不保存、不上传。", "SitRight requests no network permission: analysis stays on-device and nothing is saved or uploaded."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp,
                 textAlign = TextAlign.Center,
@@ -428,9 +443,9 @@ fun HomeScreen(
             onDismissRequest = { pinChanged = false },
             shape = RoundedCornerShape(24.dp),
             containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text("家长密码已修改", style = MaterialTheme.typography.titleMedium) },
-            text = { Text("下次解锁、进入设置与切换档案时请使用新密码。", color = MaterialTheme.colorScheme.onSurfaceVariant) },
-            confirmButton = { TextButton(onClick = { pinChanged = false }) { Text("知道了") } },
+            title = { Text(tr("家长密码已修改", "Parent PIN changed"), style = MaterialTheme.typography.titleMedium) },
+            text = { Text(tr("下次解锁、进入设置与切换档案时请使用新密码。", "Use the new PIN next time you unlock, open settings, or switch profiles."), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            confirmButton = { TextButton(onClick = { pinChanged = false }) { Text(tr("知道了", "Got it")) } },
         )
     }
 
@@ -439,12 +454,14 @@ fun HomeScreen(
             onDismissRequest = { showStopConfirm = false },
             shape = RoundedCornerShape(24.dp),
             containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text("停止守护", style = MaterialTheme.typography.titleMedium) },
+            title = { Text(tr("停止守护", "Stop guarding"), style = MaterialTheme.typography.titleMedium) },
             text = {
                 Text(
-                    "停止后不再计时、不再提醒，悬浮窗与摄像头检测都会关闭。\n\n" +
-                        "今日已观看 ${usedMs / 60_000} 分钟会保留，重新开启后接着累计，" +
-                        "明天零点自动归零；提醒记录与当前档案不受影响。",
+                    tr(
+                        "停止后不再计时、不再提醒，悬浮窗与摄像头检测都会关闭。\n\n今日已观看 %d 分钟会保留，重新开启后接着累计，明天零点自动归零；提醒记录与当前档案不受影响。",
+                        "Stopping turns off timing, reminders, overlays, and camera detection.\n\nToday's %d min watched will be kept and continue accumulating after restarting; it resets at midnight. Records and the current profile are not affected.",
+                        usedMs / 60_000,
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
@@ -453,10 +470,10 @@ fun HomeScreen(
                     showStopConfirm = false
                     repo.setGuardEnabled(false)
                     GuardService.stop(ctx)
-                }) { Text("确定停止") }
+                }) { Text(tr("确定停止", "Stop")) }
             },
             dismissButton = {
-                TextButton(onClick = { showStopConfirm = false }) { Text("取消") }
+                TextButton(onClick = { showStopConfirm = false }) { Text(tr("取消", "Cancel")) }
             },
         )
     }
@@ -516,7 +533,7 @@ private fun PermissionItem(title: String, desc: String, granted: Boolean, onFix:
             Text(desc, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         }
         if (granted) {
-            Text("已授权", color = AccentGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(tr("已授权", "Granted"), color = AccentGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         } else {
             Surface(
                 onClick = onFix,
@@ -524,7 +541,7 @@ private fun PermissionItem(title: String, desc: String, granted: Boolean, onFix:
                 color = MaterialTheme.colorScheme.primary,
             ) {
                 Text(
-                    "去授权",
+                    tr("去授权", "Allow"),
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -536,7 +553,13 @@ private fun PermissionItem(title: String, desc: String, granted: Boolean, onFix:
 }
 
 @Composable
-private fun NavRow(glyph: String, title: String, summary: String, onClick: () -> Unit) {
+private fun NavRow(
+    glyph: String,
+    title: String,
+    summary: String,
+    highlight: Boolean = false,
+    onClick: () -> Unit,
+) {
     Surface(
         onClick = onClick,
         color = Color.Transparent,
@@ -551,15 +574,25 @@ private fun NavRow(glyph: String, title: String, summary: String, onClick: () ->
                 modifier = Modifier
                     .size(34.dp)
                     .clip(RoundedCornerShape(11.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .background(if (highlight) AccentAmber.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(glyph, color = MaterialTheme.colorScheme.primary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    glyph,
+                    color = if (highlight) AccentAmber else MaterialTheme.colorScheme.primary,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                Text(summary, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                Text(
+                    summary,
+                    color = if (highlight) AccentAmber else MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 12.sp,
+                    fontWeight = if (highlight) FontWeight.Medium else FontWeight.Normal,
+                )
             }
             Text("›", color = MaterialTheme.colorScheme.outline, fontSize = 20.sp)
         }
@@ -599,8 +632,8 @@ private fun formatHomeMinutes(ms: Long): String {
     val h = totalMin / 60
     val m = totalMin % 60
     return when {
-        h > 0 && m > 0 -> "${h} 小时 ${m} 分钟"
-        h > 0 -> "${h} 小时"
-        else -> "${m} 分钟"
+        h > 0 && m > 0 -> tr("%d 小时 %d 分钟", "%d h %d min", h, m)
+        h > 0 -> tr("%d 小时", "%d h", h)
+        else -> tr("%d 分钟", "%d min", m)
     }
 }

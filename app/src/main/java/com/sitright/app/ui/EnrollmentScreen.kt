@@ -1,5 +1,7 @@
 package com.sitright.app.ui
 
+import com.sitright.app.tr
+
 import android.content.res.Configuration
 import android.os.SystemClock
 import android.util.Size
@@ -91,12 +93,12 @@ fun EnrollmentScreen(profileId: Long, profileName: String, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val configuration = LocalConfiguration.current
     val orientationKey = if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) "landscape" else "portrait"
-    val orientationLabel = if (orientationKey == "landscape") "横屏" else "竖屏"
+    val orientationLabel = if (orientationKey == "landscape") tr("横屏", "Landscape") else tr("竖屏", "Portrait")
     val store = remember { ProfileStore.get(ctx) }
     var savedTick by remember { mutableIntStateOf(0) }
     val existing = remember(orientationKey, savedTick) { store.getBaseline(profileId, orientationKey) }
 
-    ScreenScaffold(title = "录入基准 · $profileName", onBack = onBack) {
+    ScreenScaffold(title = tr("录入基准 · %s", "Enroll baseline · %s", profileName), onBack = onBack) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -106,16 +108,18 @@ fun EnrollmentScreen(profileId: Long, profileName: String, onBack: () -> Unit) {
         ) {
             // 紧凑说明：方向标签 + 已有基准状态 + 一行动作提示
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                InfoChip("当前方向：$orientationLabel", MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurface)
+                InfoChip(tr("当前方向：%s", "Orientation: %s", orientationLabel), MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurface)
                 if (existing != null) {
-                    InfoChip("已有基准，重新录入将覆盖", Color(0xFF143524), GuideGreen)
+                    InfoChip(tr("已有基准，重新录入将覆盖", "Baseline exists; re-enrolling will overwrite it"), Color(0xFF143524), GuideGreen)
                 } else {
-                    InfoChip("尚未录入基准", Color(0xFF3A2E12), GuideAmber)
+                    InfoChip(tr("尚未录入基准", "No baseline yet"), Color(0xFF3A2E12), GuideAmber)
                 }
             }
             Text(
-                "家长先帮孩子摆好姿势：让孩子自然坐在平时观看的位置，距离约 45 厘米，脸完整出现在画面里，保持不动 10 秒。" +
-                    if (existing != null) "（上次录入：${formatDate(existing.enrolledAtWall)}）" else "",
+                tr(
+                    "家长先帮孩子摆好姿势：让孩子自然坐在平时观看的位置，距离约 50 厘米（45–60 厘米均可），脸完整出现在画面里，保持不动 10 秒。",
+                    "Help your child sit naturally where they usually watch, about 50 cm from the screen (45–60 cm is fine). Keep their face fully in frame and hold still for 10 seconds.",
+                ) + if (existing != null) tr("（上次录入：%s）", " (Last enrolled: %s)", formatDate(existing.enrolledAtWall)) else "",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp,
             )
@@ -193,7 +197,7 @@ private fun EnrollmentCamera(
             val baseline = EnrollmentGate.summarize(samples, EnrollmentGate.HOLD_MS / 1000f, System.currentTimeMillis())
             val unstable = EnrollmentGate.stabilityIssue(baseline, samples.size)
             if (unstable != null) {
-                resetRecorder("$unstable，已清零，请重新保持 10 秒")
+                resetRecorder(tr("%s，已清零，请重新保持 10 秒", "%s. Timer reset; hold still for 10 seconds again", unstable))
                 return
             }
             store.saveBaseline(profileId, orientationKey, baseline)
@@ -229,7 +233,7 @@ private fun EnrollmentCamera(
                         if (rec.pausedAt != 0L && now - rec.pausedAt > EnrollmentGate.MAX_PAUSE_GAP_MS &&
                             (accumulatedMs > 0L || samples.isNotEmpty())
                         ) {
-                            resetRecorder("姿势中断超过 1 秒，已清零重新计时")
+                            resetRecorder(tr("姿势中断超过 1 秒，已清零重新计时", "Pose lost for over 1 second; timer reset"))
                         }
                         return@FaceAnalyzer
                     }
@@ -240,7 +244,7 @@ private fun EnrollmentCamera(
                         if (rec.pausedAt == 0L) rec.pausedAt = now
                         rec.lastAcceptedAt = 0L
                         if (accumulatedMs > 0L && now - rec.pausedAt > EnrollmentGate.MAX_PAUSE_GAP_MS) {
-                            resetRecorder("姿势变化超过 1 秒，已清零重新计时")
+                            resetRecorder(tr("姿势变化超过 1 秒，已清零重新计时", "Pose changed for over 1 second; timer reset"))
                         }
                         return@FaceAnalyzer
                     }
@@ -249,7 +253,7 @@ private fun EnrollmentCamera(
                         val gap = now - rec.pausedAt
                         rec.pausedAt = 0L
                         if (gap > EnrollmentGate.MAX_PAUSE_GAP_MS && accumulatedMs > 0L) {
-                            resetRecorder("姿势变化超过 1 秒，已清零重新计时")
+                            resetRecorder(tr("姿势变化超过 1 秒，已清零重新计时", "Pose changed for over 1 second; timer reset"))
                         }
                     }
                     if (rec.lastAcceptedAt != 0L) {
@@ -274,7 +278,7 @@ private fun EnrollmentCamera(
                 previewUseCase = preview
                 analysisUseCase = analysis
             } catch (t: Throwable) {
-                cameraError = "无法打开前置摄像头：${t.javaClass.simpleName}"
+                cameraError = tr("无法打开前置摄像头：%s", "Unable to open front camera: %s", t.javaClass.simpleName)
             }
         }, mainExecutor)
 
@@ -295,8 +299,8 @@ private fun EnrollmentCamera(
     // 预览底部胶囊状态
     val pillText = when {
         cameraError != null -> cameraError!!
-        savedBaseline != null -> "✓ 录入完成"
-        passed -> "很好，保持不动  ${"%.1f".format(accumulatedMs / 1000f)} / ${EnrollmentGate.HOLD_MS / 1000} s"
+        savedBaseline != null -> tr("✓ 录入完成", "✓ Enrollment complete")
+        passed -> tr("很好，保持不动  %.1f / %d s", "Great, hold still  %.1f / %d s", accumulatedMs / 1000f, EnrollmentGate.HOLD_MS / 1000)
         else -> issue?.message ?: ""
     }
     val pillColor = when {
@@ -438,21 +442,21 @@ private fun EnrollmentCamera(
 
     val stepsRow: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            StepChip(1, "对齐", active = step == 0, done = step > 0)
+            StepChip(1, tr("对齐", "Align"), active = step == 0, done = step > 0)
             Text("›", color = MaterialTheme.colorScheme.outline, fontSize = 16.sp)
-            StepChip(2, "保持 10 秒", active = step == 1, done = step > 1)
+            StepChip(2, tr("保持 10 秒", "Hold 10 s"), active = step == 1, done = step > 1)
             Text("›", color = MaterialTheme.colorScheme.outline, fontSize = 16.sp)
-            StepChip(3, "完成", active = step == 2, done = false)
+            StepChip(3, tr("完成", "Done"), active = step == 2, done = false)
         }
     }
 
     val statusPanel: @Composable () -> Unit = {
         val title = when {
-            cameraError != null -> "摄像头不可用"
-            savedBaseline != null -> "基准已保存"
-            passed -> "已对准，保持不动"
-            haveFace -> "请按提示微调"
-            else -> "等待人脸进入画面"
+            cameraError != null -> tr("摄像头不可用", "Camera unavailable")
+            savedBaseline != null -> tr("基准已保存", "Baseline saved")
+            passed -> tr("已对准，保持不动", "Aligned, hold still")
+            haveFace -> tr("请按提示微调", "Adjust as prompted")
+            else -> tr("等待人脸进入画面", "Waiting for your face")
         }
         val titleColor = when {
             cameraError != null -> GuideRed
@@ -481,12 +485,23 @@ private fun EnrollmentCamera(
                     }
                 } else {
                     Text(
-                        "· 让孩子自然坐在平时观看的位置，脸完整出现在画面里\n· 保持约 45 厘米距离，让脸的大小贴近跟随面部的框\n· 画面里只能有一个人，保持 10 秒不乱动",
+                        tr("· 让孩子自然坐在平时观看的位置，脸完整出现在画面里\n· 保持约 50 厘米距离（45–60 厘米均可），让脸的大小贴近跟随面部的框\n· 画面里只能有一个人，保持 10 秒不乱动", "· Let your child sit naturally where they usually watch, with their face fully in frame\n· Keep about 50 cm away (45–60 cm is fine) so the face fills the moving frame\n· Only one person in frame; hold still for 10 seconds"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                         lineHeight = 20.sp,
                     )
                 }
+            }
+            val liveMetrics = live
+            if (liveMetrics != null && savedBaseline == null && !passed && liveMetrics.centerYRatio > 0.75f) {
+                Text(
+                    tr(
+                        "脸的位置偏低，可适当调低平板倾角或稍微垫高平板，避免低头时离开画面",
+                        "Face is low in the frame. Lower the tablet tilt or raise it slightly so the face stays in view when looking down",
+                    ),
+                    color = GuideAmber,
+                    fontSize = 13.sp,
+                )
             }
             hint?.let {
                 Text(it, color = GuideAmber, fontSize = 13.sp)
@@ -496,20 +511,20 @@ private fun EnrollmentCamera(
 
     val summaryCard: @Composable () -> Unit = {
         val b = savedBaseline
-        val label = if (orientationKey == "landscape") "横屏" else "竖屏"
+        val label = if (orientationKey == "landscape") tr("横屏", "Landscape") else tr("竖屏", "Portrait")
         if (b != null) Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF12251B))) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Text(
-                    String.format(Locale.US, "视距基准 %.1f%%", b.ratio * 100f),
+                    tr("视距基准 %.1f%%", "Distance baseline %.1f%%", b.ratio * 100f),
                     color = GuideGreen,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 20.sp,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    String.format(
-                        Locale.US,
+                    tr(
                         "%s · 歪头 %+.1f° · 俯仰 %+.1f° · 转头 %+.1f°\n位置 (%.1f%%, %.1f%%) · 晃动：距离 %.2f%%，角度 ≤%.1f°",
+                        "%s · tilt %+.1f° · pitch %+.1f° · yaw %+.1f°\nPosition (%.1f%%, %.1f%%) · Jitter: distance %.2f%%, angle ≤%.1f°",
                         label, b.rollDeg, b.pitchDeg, b.yawDeg,
                         b.centerXRatio * 100f, b.centerYRatio * 100f,
                         b.ratioMad * 100f, maxOf(b.rollMad, b.pitchMad, b.yawMad),
@@ -537,11 +552,11 @@ private fun EnrollmentCamera(
                         issue = null
                     },
                     modifier = Modifier.weight(1f),
-                ) { Text("重新录入") }
-                Button(onClick = onBack, modifier = Modifier.weight(1f)) { Text("完成并返回") }
+                ) { Text(tr("重新录入", "Re-enroll")) }
+                Button(onClick = onBack, modifier = Modifier.weight(1f)) { Text(tr("完成并返回", "Done")) }
             }
         } else {
-            OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("返回") }
+            OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(tr("返回", "Back")) }
         }
     }
 
@@ -618,4 +633,4 @@ private class RecorderState {
 }
 
 private fun formatDate(ts: Long): String =
-    if (ts <= 0L) "未知时间" else SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(ts))
+    if (ts <= 0L) tr("未知时间", "Unknown") else SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(ts))

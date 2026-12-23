@@ -1,5 +1,7 @@
 package com.sitright.app.detection
 
+import com.sitright.app.tr
+
 import com.sitright.app.model.Baseline
 import com.sitright.app.model.FaceMetrics
 import com.sitright.app.model.GuardConfig
@@ -26,29 +28,12 @@ object ViolationEvaluator {
     /** 人脸中心横向偏离基准超过画面宽度的该比例，视为侧靠。 */
     const val SIDE_SHIFT = 0.12f
 
-    /** 旧版校准只记录了一个 ratio：用固定值合成等效基准。 */
-    const val LEGACY_CENTER_Y_THRESHOLD = 0.72f
-
     data class Assessment(val type: ViolationType, val detail: String)
 
     /** distance ≈ baselineDistance * baselineRatio / ratio */
     fun estimateDistanceCm(metrics: FaceMetrics, config: GuardConfig, baselineRatio: Float): Float {
         if (metrics.ratio <= 0.001f || baselineRatio <= 0f) return Float.MAX_VALUE
         return config.baselineDistanceCm * baselineRatio / metrics.ratio
-    }
-
-    /** 兼容旧版“仅 ratio 校准”的基准；未校准时返回 null。 */
-    fun legacyBaseline(calibratedRatio: Float?): Baseline? {
-        if (calibratedRatio == null || calibratedRatio <= 0f) return null
-        return Baseline(
-            ratio = calibratedRatio,
-            rollDeg = 0f,
-            pitchDeg = 0f,
-            yawDeg = 0f,
-            centerXRatio = 0.5f,
-            // 使 centerY − 基准 > LOW_FACE_DROP 等价于旧规则 centerY > 0.72
-            centerYRatio = LEGACY_CENTER_Y_THRESHOLD - LOW_FACE_DROP,
-        )
     }
 
     fun assess(metrics: FaceMetrics, config: GuardConfig, baseline: Baseline?): ViolationType? =
@@ -60,23 +45,26 @@ object ViolationEvaluator {
         if (baseline != null && baseline.ratio > 0f) {
             val distance = estimateDistanceCm(metrics, config, baseline.ratio)
             if (distance < config.distanceThresholdCm) {
-                return Assessment(ViolationType.TOO_CLOSE, "距离≈${distance.roundToInt()}cm")
+                return Assessment(ViolationType.TOO_CLOSE, tr("距离≈%dcm", "Distance ≈ %d cm", distance.roundToInt()))
             }
             val reasons = ArrayList<String>(2)
 
             val rollDev = metrics.rollDeg - baseline.rollDeg
-            if (abs(rollDev) > config.tiltThresholdDeg) reasons += "歪头${signed(rollDev, 1)}°"
+            if (abs(rollDev) > config.tiltThresholdDeg) reasons += tr("歪头%s°", "Tilt %s°", signed(rollDev, 1))
 
             val pitchDev = metrics.pitchDeg - baseline.pitchDeg
-            if (abs(pitchDev) > config.pitchThresholdDeg) reasons += "俯仰${signed(pitchDev, 1)}°"
+            if (abs(pitchDev) > config.pitchThresholdDeg) reasons += tr("俯仰%s°", "Pitch %s°", signed(pitchDev, 1))
 
-            val drop = metrics.centerYRatio - baseline.centerYRatio
-            if (drop > LOW_FACE_DROP && metrics.ratio > baseline.ratio * LOW_FACE_RATIO_FACTOR) {
-                reasons += "下移${signed(drop * 100f, 1)}%"
+            // 默认兜底基准不做下移 / 侧移判定：没有个人基准时，摄像头倾角、支架高度和孩子身高
+            // 都会改变人脸在画面中的绝对位置，固定 centerY/centerX 很容易持续误报导致遮罩不消失。
+            if (!baseline.isDefault) {
+                val drop = metrics.centerYRatio - baseline.centerYRatio
+                if (drop > LOW_FACE_DROP && metrics.ratio > baseline.ratio * LOW_FACE_RATIO_FACTOR) {
+                    reasons += tr("下移%s%%", "Drop %s%%", signed(drop * 100f, 1))
+                }
+                val side = metrics.centerXRatio - baseline.centerXRatio
+                if (abs(side) > SIDE_SHIFT) reasons += tr("侧移%s%%", "Shift %s%%", signed(side * 100f, 1))
             }
-
-            val side = metrics.centerXRatio - baseline.centerXRatio
-            if (abs(side) > SIDE_SHIFT) reasons += "侧移${signed(side * 100f, 1)}%"
 
             if (reasons.isNotEmpty()) return Assessment(ViolationType.BAD_POSTURE, reasons.joinToString(","))
             return null
@@ -84,8 +72,8 @@ object ViolationEvaluator {
 
         // 无任何基准：只做与摆放无关的头部角度绝对判定
         val reasons = ArrayList<String>(2)
-        if (abs(metrics.pitchDeg) > config.pitchThresholdDeg) reasons += "俯仰${signed(metrics.pitchDeg, 1)}°"
-        if (abs(metrics.rollDeg) > config.tiltThresholdDeg) reasons += "歪头${signed(metrics.rollDeg, 1)}°"
+        if (abs(metrics.pitchDeg) > config.pitchThresholdDeg) reasons += tr("俯仰%s°", "Pitch %s°", signed(metrics.pitchDeg, 1))
+        if (abs(metrics.rollDeg) > config.tiltThresholdDeg) reasons += tr("歪头%s°", "Tilt %s°", signed(metrics.rollDeg, 1))
         if (reasons.isNotEmpty()) return Assessment(ViolationType.BAD_POSTURE, reasons.joinToString(","))
         return null
     }

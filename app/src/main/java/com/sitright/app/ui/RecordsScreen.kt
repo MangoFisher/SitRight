@@ -1,5 +1,7 @@
 package com.sitright.app.ui
 
+import com.sitright.app.tr
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -100,9 +102,9 @@ internal fun formatRecordDuration(ms: Long): String {
     val m = (totalSec % 3600) / 60
     val s = totalSec % 60
     val parts = buildList {
-        if (h > 0) add("$h 小时")
-        if (m > 0) add("$m 分钟")
-        if (s > 0 || isEmpty()) add("$s 秒")
+        if (h > 0) add(tr("%d 小时", "%d h", h))
+        if (m > 0) add(tr("%d 分钟", "%d min", m))
+        if (s > 0 || isEmpty()) add(tr("%d 秒", "%d s", s))
     }
     return parts.joinToString(" ")
 }
@@ -119,10 +121,10 @@ fun RecordsScreen(onBack: () -> Unit) {
         rows = withContext(Dispatchers.IO) { repo.queryRecent(500) }
     }
 
-    ScreenScaffold(title = "提醒记录", onBack = onBack) {
+    ScreenScaffold(title = tr("提醒记录", "Reminder history"), onBack = onBack) {
         if (rows.isEmpty()) {
             Text(
-                "暂无记录。提醒、强制休息、时长锁与家长加时 / 解锁都会记在这里（仅文本，不含图像）。",
+                tr("暂无记录。提醒、强制休息、时长锁与家长加时 / 解锁都会记在这里（仅文本，不含图像）。", "No records yet. Reminders, forced rest, time limits, and parent actions are logged here (text only, no images)."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 14.sp,
                 modifier = Modifier.padding(top = 16.dp),
@@ -150,7 +152,7 @@ fun RecordsScreen(onBack: () -> Unit) {
                             )
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                "${list.size} 条",
+                                tr("%d 条", "%d items", list.size),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 12.sp,
                             )
@@ -173,7 +175,7 @@ fun RecordsScreen(onBack: () -> Unit) {
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = { showClearDialog = true }, modifier = Modifier.fillMaxWidth()) {
-                Text("清空全部记录")
+                Text(tr("清空全部记录", "Clear all records"))
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -182,17 +184,17 @@ fun RecordsScreen(onBack: () -> Unit) {
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
-            title = { Text("清空记录") },
-            text = { Text("确定要清空全部提醒记录吗？此操作不可恢复。") },
+            title = { Text(tr("清空记录", "Clear records")) },
+            text = { Text(tr("确定要清空全部提醒记录吗？此操作不可恢复。", "Clear all reminder records? This cannot be undone.")) },
             confirmButton = {
                 TextButton(onClick = {
                     repo.clearAll()
                     showClearDialog = false
                     refresh++
-                }) { Text("清空") }
+                }) { Text(tr("清空", "Clear")) }
             },
             dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) { Text("取消") }
+                TextButton(onClick = { showClearDialog = false }) { Text(tr("取消", "Cancel")) }
             },
         )
     }
@@ -291,9 +293,9 @@ private fun describeSingle(row: RecordRow, timeFmt: SimpleDateFormat): EntryInfo
     return when (row.type) {
         RecordType.REMINDER -> {
             val (title, category) = when (row.violation) {
-                ViolationType.TOO_CLOSE -> "视距提醒" to "视距过近"
-                ViolationType.BAD_POSTURE -> "坐姿提醒" to "坐姿不端正"
-                null -> "提醒" to null
+                ViolationType.TOO_CLOSE -> tr("视距提醒", "Distance reminder") to tr("视距过近", "Too close")
+                ViolationType.BAD_POSTURE -> tr("坐姿提醒", "Posture reminder") to tr("坐姿不端正", "Bad posture")
+                null -> tr("提醒", "Reminder") to null
             }
             val detail = listOfNotNull(category, note).joinToString(" · ")
             EntryInfo(
@@ -303,56 +305,56 @@ private fun describeSingle(row: RecordRow, timeFmt: SimpleDateFormat): EntryInfo
             )
         }
         RecordType.FORCED_REST_START -> EntryInfo(
-            title = "强制休息",
+            title = tr("强制休息", "Forced rest"),
             lines = listOfNotNull(
-                "开始 ${timeFmt.format(Date(row.timestampWall))}",
-                note?.let { "触发：$it" },
+                tr("开始 %s", "Start %s", timeFmt.format(Date(row.timestampWall))),
+                note?.let { tr("触发：%s", "Trigger: %s", it) },
             ),
             color = RecordRestColor,
-            badge = "未结束",
+            badge = tr("未结束", "Unfinished"),
         )
         RecordType.FORCED_REST_END -> EntryInfo(
-            title = "强制休息",
-            lines = listOf("结束 ${timeFmt.format(Date(row.timestampWall))}"),
+            title = tr("强制休息", "Forced rest"),
+            lines = listOf(tr("结束 %s", "End %s", timeFmt.format(Date(row.timestampWall)))),
             color = RecordRestColor,
-            badge = "缺少开始",
+            badge = tr("缺少开始", "No start"),
         )
         RecordType.TIME_LOCKED -> EntryInfo(
-            title = "时长用尽锁定",
-            lines = listOf("今日观看时长达到上限"),
+            title = tr("时长用尽锁定", "Time limit locked"),
+            lines = listOf(tr("今日观看时长达到上限", "Today's watch time limit reached")),
             color = RecordTimeColor,
         )
         RecordType.EXPIRY_WARNING -> EntryInfo(
-            title = "到期前提醒",
-            lines = listOf("距离时长锁还剩 ${note ?: "1"} 分钟"),
+            title = tr("到期前提醒", "Expiry warning"),
+            lines = listOf(tr("距离时长锁还剩 %s 分钟", "%s min until the time limit", note ?: "1")),
             color = RecordTimeColor,
         )
         RecordType.ADD_TIME -> {
             val m = Regex("^\\+(\\d+)min$").matchEntire(note ?: "")
             EntryInfo(
-                title = "家长加时",
-                lines = listOfNotNull(m?.let { "加时 ${it.groupValues[1]} 分钟" } ?: note),
+                title = tr("家长加时", "Extra time added"),
+                lines = listOfNotNull(m?.let { tr("加时 %s 分钟", "%s min added", it.groupValues[1]) } ?: note),
                 color = RecordParentColor,
             )
         }
         RecordType.UNLOCK_TODAY -> EntryInfo(
-            title = "家长解除今日限制",
+            title = tr("家长解除今日限制", "Parent unlocked today's limit"),
             lines = emptyList(),
             color = RecordParentColor,
         )
         RecordType.RESET_COUNT -> EntryInfo(
-            title = "家长重置提醒次数",
+            title = tr("家长重置提醒次数", "Parent reset reminder count"),
             lines = emptyList(),
             color = RecordParentColor,
         )
         RecordType.RESET_USED_TIME -> EntryInfo(
-            title = "家长重置今日时长",
+            title = tr("家长重置今日时长", "Parent reset today's watch time"),
             lines = emptyList(),
             color = RecordParentColor,
         )
         RecordType.NO_FACE -> EntryInfo(
-            title = "离开画面",
-            lines = listOf("连续 30 秒未检测到人脸"),
+            title = tr("离开画面", "Left frame"),
+            lines = listOf(tr("连续 30 秒未检测到人脸", "No face detected for 30 seconds")),
             color = RecordNeutralColor,
         )
     }
@@ -372,37 +374,37 @@ private fun describeForcedRest(
         val sameDay = dateFmt.format(Date(start.timestampWall)) == dateFmt.format(Date(end.timestampWall))
         val startText = timeFmt.format(Date(start.timestampWall))
         val endText = if (sameDay) timeFmt.format(Date(end.timestampWall)) else shortDateTimeFmt.format(Date(end.timestampWall))
-        lines += "开始 $startText · 结束 $endText"
+        lines += tr("开始 %s · 结束 %s", "Start %s · End %s", startText, endText)
         val durationMs = end.timestampWall - start.timestampWall
         if (durationMs >= 0L) {
-            lines += "持续 ${formatRecordDuration(durationMs)}"
-            badge = "已完成"
+            lines += tr("持续 %s", "Duration %s", formatRecordDuration(durationMs))
+            badge = tr("已完成", "Completed")
         } else {
-            badge = "时间异常"
+            badge = tr("时间异常", "Time error")
         }
     } else if (start != null) {
-        lines += "开始 ${timeFmt.format(Date(start.timestampWall))}"
-        lines += "未记录到结束事件"
-        badge = "未结束"
+        lines += tr("开始 %s", "Start %s", timeFmt.format(Date(start.timestampWall)))
+        lines += tr("未记录到结束事件", "No end event recorded")
+        badge = tr("未结束", "Unfinished")
     } else if (end != null) {
-        lines += "结束 ${timeFmt.format(Date(end.timestampWall))}"
-        lines += "未找到对应的开始事件"
-        badge = "缺少开始"
+        lines += tr("结束 %s", "End %s", timeFmt.format(Date(end.timestampWall)))
+        lines += tr("未找到对应的开始事件", "No matching start event")
+        badge = tr("缺少开始", "No start")
     } else {
-        badge = "未完成"
+        badge = tr("未完成", "Incomplete")
     }
     val startRow = start
     if (startRow != null) {
         val category = when (startRow.violation) {
-            ViolationType.TOO_CLOSE -> "视距过近"
-            ViolationType.BAD_POSTURE -> "坐姿不端正"
+            ViolationType.TOO_CLOSE -> tr("视距过近", "Too close")
+            ViolationType.BAD_POSTURE -> tr("坐姿不端正", "Bad posture")
             null -> null
         }
         val reason = listOfNotNull(category, startRow.note?.takeIf { it.isNotBlank() }).joinToString(" · ")
-        if (reason.isNotEmpty()) lines += "触发：$reason"
+        if (reason.isNotEmpty()) lines += tr("触发：%s", "Trigger: %s", reason)
     }
     return EntryInfo(
-        title = "强制休息",
+        title = tr("强制休息", "Forced rest"),
         lines = lines,
         color = RecordRestColor,
         badge = badge,

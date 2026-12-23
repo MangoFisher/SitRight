@@ -121,7 +121,7 @@ private fun AppRoot() {
 
     pendingAction?.let { action ->
         PinVerifyDialog(
-            title = "家长验证",
+            title = tr("家长验证", "Parent verification"),
             verify = { pin.verify(it) },
             onVerified = {
                 pendingAction = null
@@ -152,14 +152,14 @@ private fun SetPinScreen(onDone: (String) -> Unit) {
             com.sitright.app.ui.LogoBadge(size = 84.dp, corner = 24.dp)
             Spacer(Modifier.height(18.dp))
             Text(
-                if (first == null) "设置家长密码" else "再次输入确认",
+                if (first == null) tr("设置家长密码", "Set parent PIN") else tr("再次输入确认", "Confirm PIN"),
                 color = MaterialTheme.colorScheme.onBackground,
                 fontWeight = FontWeight.Bold,
                 fontSize = 24.sp,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                error ?: (if (first == null) "设置 6 位数字密码，用于进入设置、停止守护与解锁时长锁" else "请再输入一次相同的密码"),
+                error ?: (if (first == null) tr("设置 6 位数字密码，用于进入设置、停止守护与解锁时长锁", "Set a 6-digit PIN to open settings, stop guarding, and unlock the time limit") else tr("请再输入一次相同的密码", "Enter the same PIN again")),
                 color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp,
                 textAlign = TextAlign.Center,
@@ -209,7 +209,7 @@ private fun SetPinScreen(onDone: (String) -> Unit) {
                                                 onDone(newPin)
                                             }
                                         } else {
-                                            error = "两次输入不一致，请重新设置"
+                                            error = tr("两次输入不一致，请重新设置", "PINs do not match. Please try again")
                                             first = null
                                             input = ""
                                         }
@@ -220,7 +220,7 @@ private fun SetPinScreen(onDone: (String) -> Unit) {
                                 modifier = Modifier.size(width = 84.dp, height = 54.dp),
                             ) {
                                 Text(
-                                    key,
+                                    pinKeyLabel(key),
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.padding(top = 12.dp),
                                     fontSize = if (key.length == 1) 22.sp else 15.sp,

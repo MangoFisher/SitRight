@@ -1,5 +1,7 @@
 package com.sitright.app.ui
 
+import com.sitright.app.tr
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,14 +60,14 @@ fun ProfileListScreen(
     var showAdd by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<ChildProfile?>(null) }
 
-    ScreenScaffold(title = "孩子坐姿档案与基准", onBack = onBack) {
+    ScreenScaffold(title = tr("孩子坐姿档案与基准", "Posture profiles & baseline"), onBack = onBack) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
                 Text(
-                    "每个孩子录入一套自己的基准坐姿（横屏 / 竖屏分开）。检测时按当前档案的基准判断偏离量；不存图像、不存人脸特征。平板换位置或孩子明显长高后请重新录入。",
+                    tr("每个孩子录入一套自己的基准坐姿（横屏 / 竖屏分开）。检测时按当前档案的基准判断偏离量；不存图像、不存人脸特征。平板换位置或孩子明显长高后请重新录入。", "Each child gets their own posture baseline (separate for landscape and portrait). Detection compares deviations against the current profile. No images or face features are stored. Re-enroll if the tablet moves or your child grows noticeably."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
                 )
@@ -73,9 +75,10 @@ fun ProfileListScreen(
             if (profiles.isEmpty()) {
                 item {
                     Text(
-                        "还没有孩子档案。点击下方按钮新建，然后按引导录入基准。",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tr("还没有孩子档案。点击下方按钮新建，然后按引导录入基准。", "No child profiles yet. Tap the button below to create one, then follow the guide to enroll a baseline."),
+                        color = Color(0xFFFBBF24),
                         fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(vertical = 12.dp),
                     )
                 }
@@ -99,12 +102,12 @@ fun ProfileListScreen(
                                 modifier = Modifier.weight(1f),
                             )
                             if (isActive) {
-                                Text("● 当前使用", color = Color(0xFF4ADE80), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(tr("● 当前使用", "● In use"), color = Color(0xFF4ADE80), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                         Spacer(Modifier.height(8.dp))
-                        BaselineLine("横屏", landscape)
-                        BaselineLine("竖屏", portrait)
+                        BaselineLine(tr("横屏", "Landscape"), landscape)
+                        BaselineLine(tr("竖屏", "Portrait"), portrait)
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Button(
@@ -112,16 +115,16 @@ fun ProfileListScreen(
                                     repo.setActiveProfile(p.id)
                                     onEnroll(p)
                                 },
-                            ) { Text(if (landscape == null && portrait == null) "录入基准" else "重新录入") }
+                            ) { Text(if (landscape == null && portrait == null) tr("录入基准", "Enroll baseline") else tr("重新录入", "Re-enroll")) }
                             if (!isActive) {
                                 OutlinedButton(onClick = {
                                     repo.setActiveProfile(p.id)
                                     refresh++
-                                }) { Text("设为当前") }
+                                }) { Text(tr("设为当前", "Set as current")) }
                             }
                             Spacer(Modifier.weight(1f))
                             TextButton(onClick = { deleteTarget = p }) {
-                                Text("删除", color = MaterialTheme.colorScheme.error)
+                                Text(tr("删除", "Delete"), color = MaterialTheme.colorScheme.error)
                             }
                         }
                     }
@@ -129,7 +132,7 @@ fun ProfileListScreen(
             }
             item {
                 Button(onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text("新建孩子档案并录入")
+                    Text(tr("新建孩子档案并录入", "New child profile & enroll"))
                 }
                 Spacer(Modifier.height(12.dp))
             }
@@ -140,12 +143,12 @@ fun ProfileListScreen(
         var name by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showAdd = false },
-            title = { Text("新建孩子档案") },
+            title = { Text(tr("新建孩子档案", "New child profile")) },
             text = {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { if (it.length <= 12) name = it },
-                    label = { Text("孩子昵称（最多 12 字）") },
+                    label = { Text(tr("孩子昵称（最多 12 字）", "Child nickname (max 12 chars)")) },
                     singleLine = true,
                 )
             },
@@ -159,10 +162,10 @@ fun ProfileListScreen(
                         refresh++
                         onEnroll(p)
                     },
-                ) { Text("创建并录入基准") }
+                ) { Text(tr("创建并录入基准", "Create & enroll baseline")) }
             },
             dismissButton = {
-                TextButton(onClick = { showAdd = false }) { Text("取消") }
+                TextButton(onClick = { showAdd = false }) { Text(tr("取消", "Cancel")) }
             },
         )
     }
@@ -170,8 +173,8 @@ fun ProfileListScreen(
     deleteTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("删除档案") },
-            text = { Text("确定删除「${target.name}」及其横竖屏基准吗？此操作不可恢复。") },
+            title = { Text(tr("删除档案", "Delete profile")) },
+            text = { Text(tr("确定删除「%s」及其横竖屏基准吗？此操作不可恢复。", "Delete \"%s\" and its landscape/portrait baselines? This cannot be undone.", target.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     store.deleteProfile(target.id)
@@ -181,10 +184,10 @@ fun ProfileListScreen(
                     }
                     deleteTarget = null
                     refresh++
-                }) { Text("删除") }
+                }) { Text(tr("删除", "Delete")) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteTarget = null }) { Text("取消") }
+                TextButton(onClick = { deleteTarget = null }) { Text(tr("取消", "Cancel")) }
             },
         )
     }
@@ -194,12 +197,12 @@ fun ProfileListScreen(
 private fun BaselineLine(label: String, b: Baseline?) {
     Column(modifier = Modifier.padding(vertical = 3.dp)) {
         if (b == null) {
-            Text("${label}基准：未录入", color = Color(0xFFFBBF24), fontSize = 13.sp)
+            Text(tr("%s基准：未录入", "%s baseline: not set", label), color = Color(0xFFFBBF24), fontSize = 13.sp)
         } else {
             Text(
-                String.format(
-                    Locale.US,
+                tr(
                     "%s基准：视距 %.1f%% · 歪头 %+.1f° · 俯仰 %+.1f° · 转头 %+.1f° · 位置 (%.1f%%, %.1f%%)",
+                    "%s baseline: distance %.1f%% · tilt %+.1f° · pitch %+.1f° · yaw %+.1f° · pos (%.1f%%, %.1f%%)",
                     label, b.ratio * 100f, b.rollDeg, b.pitchDeg, b.yawDeg,
                     b.centerXRatio * 100f, b.centerYRatio * 100f,
                 ),
@@ -207,7 +210,7 @@ private fun BaselineLine(label: String, b: Baseline?) {
                 fontSize = 13.sp,
             )
             Text(
-                "录入于 ${SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(b.enrolledAtWall))}",
+                tr("录入于 %s", "Enrolled %s", SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(b.enrolledAtWall))),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )

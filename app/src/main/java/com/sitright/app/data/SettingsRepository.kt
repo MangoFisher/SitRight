@@ -34,6 +34,13 @@ class SettingsRepository private constructor(context: Context) {
                 .putBoolean(KEY_DAILY_UNLOCKED, false)
                 .apply()
         }
+        // 清理旧版 ML Kit 时期的单 ratio 校准残留（口径已不兼容，现由个人基准 / 儿童默认兜底替代）
+        if (prefs.contains(LEGACY_KEY_CALIB_LANDSCAPE) || prefs.contains(LEGACY_KEY_CALIB_PORTRAIT)) {
+            prefs.edit()
+                .remove(LEGACY_KEY_CALIB_LANDSCAPE)
+                .remove(LEGACY_KEY_CALIB_PORTRAIT)
+                .apply()
+        }
     }
 
     private val _config = MutableStateFlow(readConfig())
@@ -42,7 +49,7 @@ class SettingsRepository private constructor(context: Context) {
     private val _guardEnabled = MutableStateFlow(prefs.getBoolean(KEY_GUARD_ENABLED, false))
     val guardEnabled: StateFlow<Boolean> = _guardEnabled.asStateFlow()
 
-    /** 当前使用的孩子档案 id；-1 表示未选择（此时退回旧版校准 / 绝对阈值）。 */
+    /** 当前使用的孩子档案 id；-1 表示未选择（此时按当前方向使用儿童默认兜底基准）。 */
     private val _activeProfileId = MutableStateFlow(prefs.getLong(KEY_ACTIVE_PROFILE, -1L))
     val activeProfileId: StateFlow<Long> = _activeProfileId.asStateFlow()
 
@@ -103,24 +110,6 @@ class SettingsRepository private constructor(context: Context) {
     fun setGuardEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_GUARD_ENABLED, enabled).apply()
         _guardEnabled.value = enabled
-    }
-
-    // ---------- 校准 ----------
-
-    /** orientationKey: "portrait" / "landscape"。返回 null 表示未校准。 */
-    fun calibrationRatio(orientationKey: String): Float? {
-        val v = prefs.getFloat(KEY_CALIB_PREFIX + orientationKey, 0f)
-        if (v <= 0f) return null
-        // 旧版竖屏校准值按画面宽度归一化，统一换算为按画面长边归一化的口径
-        return if (orientationKey == "portrait") v * 0.75f else v
-    }
-
-    fun setCalibration(orientationKey: String, ratio: Float) {
-        prefs.edit().putFloat(KEY_CALIB_PREFIX + orientationKey, ratio).apply()
-    }
-
-    fun clearCalibration() {
-        prefs.edit().remove(KEY_CALIB_PREFIX + "portrait").remove(KEY_CALIB_PREFIX + "landscape").apply()
     }
 
     // ---------- 引擎持久化状态 ----------
@@ -202,7 +191,8 @@ class SettingsRepository private constructor(context: Context) {
         private const val KEY_VOICE_ENABLED = "voice_enabled"
         private const val KEY_GUARD_ENABLED = "guard_enabled"
         private const val KEY_ACTIVE_PROFILE = "active_profile_id"
-        private const val KEY_CALIB_PREFIX = "calib_"
+        private const val LEGACY_KEY_CALIB_LANDSCAPE = "calib_landscape"
+        private const val LEGACY_KEY_CALIB_PORTRAIT = "calib_portrait"
         private const val KEY_DAY_KEY = "day_key"
         private const val KEY_USED_MS = "used_ms"
         private const val KEY_EXTRA_MS = "extra_ms"

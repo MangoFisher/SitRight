@@ -21,10 +21,12 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.sitright.app.MainActivity
 import com.sitright.app.R
+import com.sitright.app.tr
 import com.sitright.app.data.PinManager
 import com.sitright.app.data.ProfileStore
 import com.sitright.app.data.RecordsRepository
 import com.sitright.app.data.SettingsRepository
+import com.sitright.app.detection.ChildDefaultBaseline
 import com.sitright.app.detection.FaceAnalyzer
 import com.sitright.app.detection.MetricSmoother
 import com.sitright.app.detection.ViolationEvaluator
@@ -80,7 +82,8 @@ class GuardService : LifecycleService() {
 
     private lateinit var cameraExecutor: ExecutorService
     private val latestSample = AtomicReference<FaceSample?>(null)
-    private val smoother = MetricSmoother(window = 5)
+    // 3 帧中位数：既能压掉单帧抖动，又比 5 帧更快响应持续姿势变化（减少确认延迟）
+    private val smoother = MetricSmoother(window = 3)
 
     private var cameraProvider: ProcessCameraProvider? = null
     private var boundAnalysis: ImageAnalysis? = null
@@ -116,7 +119,7 @@ class GuardService : LifecycleService() {
                 settings.publishUsedMs(engine.snapshot().usedMsToday)
                 overlay.showOverlay(com.sitright.app.model.OverlaySpec(OverlayKind.NONE))
                 updateNotification(force = true)
-                if (settings.currentConfig().voiceEnabled) voice.speak("已加时${minutes}分钟")
+                if (settings.currentConfig().voiceEnabled) voice.speak(tr("已加时%d分钟", "%d minutes added", minutes))
             }
 
             override fun onUnlockToday() {
@@ -124,7 +127,7 @@ class GuardService : LifecycleService() {
                 persistState(force = true)
                 records.insert(RecordEvent(RecordType.UNLOCK_TODAY))
                 updateNotification(force = true)
-                if (settings.currentConfig().voiceEnabled) voice.speak("已解除今日限制")
+                if (settings.currentConfig().voiceEnabled) voice.speak(tr("已解除今日限制", "Today's limit unlocked"))
             }
         })
         engine = GuardEngine(settings.loadEngineState())
@@ -134,7 +137,7 @@ class GuardService : LifecycleService() {
         voice.init()
 
         createChannel()
-        startForegroundSafely(buildNotification("正在启动守护…"))
+        startForegroundSafely(buildNotification(tr("正在启动守护…", "Starting guarding…")))
 
         _running.value = true
         tickerJob = serviceScope.launch {
@@ -143,7 +146,7 @@ class GuardService : LifecycleService() {
                     tick()
                 } catch (t: Throwable) {
                     // 单次 tick 失败不应导致服务崩溃
-                    cameraError = "守护异常：${t.javaClass.simpleName}"
+                    cameraError = tr("守护异常：%s", "Guard error: %s", t.javaClass.simpleName)
                 }
                 delay(TICK_INTERVAL_MS)
             }
@@ -217,8 +220,9 @@ class GuardService : LifecycleService() {
         val assessment = if (hasFace) {
             val orientation = orientationKey()
             val activeProfileId = settings.activeProfileId.value
+            // 个人基准优先；未选择档案 / 当前方向未录入时使用儿童默认兜底。
             val baseline = profiles.getBaseline(activeProfileId, orientation)
-                ?: ViolationEvaluator.legacyBaseline(settings.calibrationRatio(orientation))
+                ?: ChildDefaultBaseline.forOrientation(orientation)
             ViolationEvaluator.assessDetailed(sample!!.metrics, cfg, baseline)
         } else {
             null
@@ -279,10 +283,10 @@ class GuardService : LifecycleService() {
         if (!cfg.voiceEnabled) return
         for (e in events) {
             when (e.type) {
-                RecordType.REMINDER -> voice.speak(e.violation?.label ?: "坐姿不对哦")
-                RecordType.FORCED_REST_START -> voice.speak("已经提醒${cfg.reminderLimit}次了，先休息一下，看看远处吧")
-                RecordType.TIME_LOCKED -> voice.speak("今天的观看时间用完了，请找家长解锁")
-                RecordType.EXPIRY_WARNING -> voice.speak("观看时间还剩${e.note ?: ""}分钟")
+                RecordType.REMINDER -> voice.speak(e.violation?.label ?: tr("坐姿不对哦", "Please sit up straight"))
+                RecordType.FORCED_REST_START -> voice.speak(tr("已经提醒%d次了，先休息一下，看看远处吧", "Reminded %d times. Time to rest and look into the distance", cfg.reminderLimit))
+                RecordType.TIME_LOCKED -> voice.speak(tr("今天的观看时间用完了，请找家长解锁", "Today's screen time is used up. Please ask a parent to unlock"))
+                RecordType.EXPIRY_WARNING -> voice.speak(tr("观看时间还剩%s分钟", "%s minutes of watch time left", e.note ?: ""))
                 else -> Unit
             }
         }
@@ -345,7 +349,7 @@ class GuardService : LifecycleService() {
                 cameraBound = false
                 analyzer?.close()
                 analyzer = null
-                cameraError = "摄像头不可用"
+                cameraError = tr("摄像头不可用", "Camera unavailable")
             }
         }, ContextCompat.getMainExecutor(this))
     }
@@ -368,10 +372,10 @@ class GuardService : LifecycleService() {
     private fun createChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "守护状态",
+            tr("守护状态", "Guard status"),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "SitRight 后台守护运行状态"
+            description = tr("SitRight 后台守护运行状态", "SitRight background guard status")
             setShowBadge(false)
         }
         notificationManager.createNotificationChannel(channel)
@@ -394,14 +398,14 @@ class GuardService : LifecycleService() {
         if (!force && nowElapsed - lastNotificationAt < NOTIFICATION_INTERVAL_MS) return
         val text = when {
             cameraError != null -> cameraError!!
-            out?.mode == EngineMode.TIME_LOCK -> "今日观看时间已用完，等待家长解锁"
-            out?.mode == EngineMode.FORCED_REST -> "强制休息中"
+            out?.mode == EngineMode.TIME_LOCK -> tr("今日观看时间已用完，等待家长解锁", "Today's watch time is used up; waiting for parent to unlock")
+            out?.mode == EngineMode.FORCED_REST -> tr("强制休息中", "Forced rest in progress")
             out?.remainingMsToday != null -> {
                 val remainingMin = (out.remainingMsToday + 59_999L) / 60_000L
                 val usedMin = out.usedMsToday / 60_000L
-                "今日剩余 $remainingMin 分钟 · 已观看 $usedMin 分钟"
+                tr("今日剩余 %d 分钟 · 已观看 %d 分钟", "%d min left today · %d min watched", remainingMin, usedMin)
             }
-            out != null -> "已观看 ${out.usedMsToday / 60_000L} 分钟"
+            out != null -> tr("已观看 %d 分钟", "%d min watched", out.usedMsToday / 60_000L)
             else -> null
         }
         if (!force && text != null && text == lastNotificationText) return
@@ -423,7 +427,7 @@ class GuardService : LifecycleService() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_view)
-            .setContentTitle("SitRight 正在守护")
+            .setContentTitle(tr("SitRight 正在守护", "SitRight is guarding"))
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

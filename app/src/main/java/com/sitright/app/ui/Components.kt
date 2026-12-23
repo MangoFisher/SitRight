@@ -46,6 +46,8 @@ import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.sitright.app.R
+import com.sitright.app.pinKeyLabel
+import com.sitright.app.tr
 
 /** 统一风格的圆角卡片：深色 surface + 细描边。 */
 @Composable
@@ -257,7 +259,7 @@ fun PinVerifyDialog(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    error ?: "请输入 6 位家长密码",
+                    error ?: tr("请输入 6 位家长密码", "Enter the 6-digit parent PIN"),
                     color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
                 )
@@ -288,7 +290,7 @@ fun PinVerifyDialog(
                                                     onVerified()
                                                 }
                                             } else {
-                                                error = "密码不对，请再试一次"
+                                                error = tr("密码不对，请再试一次", "Wrong PIN. Please try again")
                                                 input = ""
                                             }
                                         }
@@ -299,7 +301,7 @@ fun PinVerifyDialog(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
-                                            key,
+                                            pinKeyLabel(key),
                                             textAlign = TextAlign.Center,
                                             fontSize = if (key.length == 1) 20.sp else 14.sp,
                                             color = MaterialTheme.colorScheme.onBackground,
@@ -312,7 +314,7 @@ fun PinVerifyDialog(
                     }
                 }
                 Text(
-                    "取消",
+                    tr("取消", "Cancel"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp,
                     modifier = Modifier

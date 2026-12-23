@@ -81,6 +81,22 @@ class VoicePrompter(context: Context) {
         releaseDuckFocus()
     }
 
+    private var configuredLanguage: String? = null
+
+    /** 跟随系统语言选择 TTS 语言：中文系统用简体中文，其余（含英文及其他语言兜底）用英文。 */
+    private fun applyPreferredLanguage(engine: TextToSpeech): Boolean {
+        val candidates = if (Locale.getDefault().language == "zh") {
+            listOf(Locale.SIMPLIFIED_CHINESE, Locale.CHINA)
+        } else {
+            listOf(Locale.US, Locale.ENGLISH)
+        }
+        for (locale in candidates) {
+            val result = runCatching { engine.setLanguage(locale) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+            if (result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED) return true
+        }
+        return false
+    }
+
     fun init() {
         if (tts != null) return
         recoverStaleDuck()
@@ -91,14 +107,8 @@ class VoicePrompter(context: Context) {
                     return@TextToSpeech
                 }
                 val engine = tts ?: return@TextToSpeech
-                val result = runCatching { engine.setLanguage(Locale.SIMPLIFIED_CHINESE) }
-                    .getOrElse { engine.setLanguage(Locale.CHINA) }
-                languageOk = result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED
-                if (!languageOk) {
-                    // 再尝试一次 Locale.CHINA
-                    val r2 = runCatching { engine.setLanguage(Locale.CHINA) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
-                    languageOk = r2 != TextToSpeech.LANG_MISSING_DATA && r2 != TextToSpeech.LANG_NOT_SUPPORTED
-                }
+                languageOk = applyPreferredLanguage(engine)
+                configuredLanguage = Locale.getDefault().language
                 runCatching { engine.setAudioAttributes(speechAttributes) }
                 runCatching { engine.setSpeechRate(1.0f) }
                 runCatching { engine.setPitch(1.05f) }
@@ -139,6 +149,11 @@ class VoicePrompter(context: Context) {
         if (!ready) {
             pendingText = text
             return
+        }
+        val engine = tts
+        if (engine != null && configuredLanguage != Locale.getDefault().language) {
+            languageOk = applyPreferredLanguage(engine)
+            configuredLanguage = Locale.getDefault().language
         }
         speakNow(text)
     }

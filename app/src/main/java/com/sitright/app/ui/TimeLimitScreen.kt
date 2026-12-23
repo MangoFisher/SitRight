@@ -1,5 +1,7 @@
 package com.sitright.app.ui
 
+import com.sitright.app.tr
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -56,7 +58,7 @@ fun TimeLimitScreen(repo: SettingsRepository, onBack: () -> Unit) {
 
     val remainingMs = (config.dailyLimitMs + extraMs - usedMs).coerceAtLeast(0L)
 
-    ScreenScaffold(title = "每日观看时长", onBack = onBack) {
+    ScreenScaffold(title = tr("每日观看时长", "Daily screen time"), onBack = onBack) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -66,13 +68,13 @@ fun TimeLimitScreen(repo: SettingsRepository, onBack: () -> Unit) {
         ) {
             // ---------- 今日状态 ----------
             AppCard {
-                Text("今日状态", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF93C5FD), letterSpacing = 0.4.sp)
+                Text(tr("今日状态", "Today"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF93C5FD), letterSpacing = 0.4.sp)
                 Spacer(Modifier.height(12.dp))
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    LimitStat("已观看", "${usedMs / 60_000} 分钟", Color.White, Modifier.weight(1f))
-                    LimitStat("每日上限", "${config.dailyLimitMs / 60_000} 分钟", Color.White, Modifier.weight(1f))
-                    LimitStat("已加时", "${extraMs / 60_000} 分钟", if (extraMs > 0L) LimitBlue else Color.White, Modifier.weight(1f))
-                    LimitStat("剩余", "${(remainingMs + 59_999) / 60_000} 分钟", if (remainingMs == 0L) LimitAmber else Color(0xFF4ADE80), Modifier.weight(1f))
+                    LimitStat(tr("已观看", "Watched"), tr("%d 分钟", "%d min", usedMs / 60_000), Color.White, Modifier.weight(1f))
+                    LimitStat(tr("每日上限", "Daily limit"), tr("%d 分钟", "%d min", config.dailyLimitMs / 60_000), Color.White, Modifier.weight(1f))
+                    LimitStat(tr("已加时", "Added"), tr("%d 分钟", "%d min", extraMs / 60_000), if (extraMs > 0L) LimitBlue else Color.White, Modifier.weight(1f))
+                    LimitStat(tr("剩余", "Left"), tr("%d 分钟", "%d min", (remainingMs + 59_999) / 60_000), if (remainingMs == 0L) LimitAmber else Color(0xFF4ADE80), Modifier.weight(1f))
                 }
                 if (dailyUnlocked) {
                     Spacer(Modifier.height(12.dp))
@@ -83,7 +85,7 @@ fun TimeLimitScreen(repo: SettingsRepository, onBack: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
-                            "今日时长限制已解除：今天不再触发时长锁，明天 00:00 自动恢复。点下方「重置今日已观看时长」可立即恢复限额。",
+                            tr("今日时长限制已解除：今天不再触发时长锁，明天 00:00 自动恢复。点下方「重置今日已观看时长」可立即恢复限额。", "Today's limit is unlocked: the time lock will not trigger again today and will reset at 00:00 tomorrow. Tap \"Reset today's watch time\" below to restore it now."),
                             color = Color(0xFFE7C87A),
                             fontSize = 12.sp,
                             lineHeight = 17.sp,
@@ -95,13 +97,13 @@ fun TimeLimitScreen(repo: SettingsRepository, onBack: () -> Unit) {
 
             // ---------- 限额设置 ----------
             AppCard {
-                Text("限额设置", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF93C5FD), letterSpacing = 0.4.sp)
+                Text(tr("限额设置", "Limit settings"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF93C5FD), letterSpacing = 0.4.sp)
                 Spacer(Modifier.height(8.dp))
                 StepperRow(
-                    label = "每日上限",
-                    hint = "累计观看达到上限后常驻遮罩，需家长密码解锁；5 分钟以内可按 1 分钟微调",
+                    label = tr("每日上限", "Daily limit"),
+                    hint = tr("累计观看达到上限后常驻遮罩，需家长密码解锁；5 分钟以内可按 1 分钟微调", "A full-screen lock appears when the limit is reached; unlock with the parent PIN. Below 5 min, steps are 1 min"),
                     valueText = "${config.dailyLimitMs / 60_000}",
-                    unit = "分钟",
+                    unit = tr("分钟", "min"),
                     onMinus = { update { it.copy(dailyLimitMs = dailyLimitMinus(it.dailyLimitMs)) } },
                     onPlus = { update { it.copy(dailyLimitMs = dailyLimitPlus(it.dailyLimitMs)) } },
                     minusEnabled = config.dailyLimitMs > MIN_DAILY_LIMIT_MS,
@@ -110,9 +112,9 @@ fun TimeLimitScreen(repo: SettingsRepository, onBack: () -> Unit) {
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("到期前提示", color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        Text(tr("到期前提示", "Expiry warning"), color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         Text(
-                            "剩余 1 分钟时顶部弹出通知样式横幅并语音提醒",
+                            tr("剩余 1 分钟时顶部弹出通知样式横幅并语音提醒", "Show a top banner and voice reminder with 1 minute left"),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp,
                             lineHeight = 16.sp,
@@ -127,16 +129,16 @@ fun TimeLimitScreen(repo: SettingsRepository, onBack: () -> Unit) {
 
             // ---------- 今日操作 ----------
             AppCard {
-                Text("今日操作", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF93C5FD), letterSpacing = 0.4.sp)
+                Text(tr("今日操作", "Today's actions"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF93C5FD), letterSpacing = 0.4.sp)
                 Spacer(Modifier.height(10.dp))
                 OrangeOutlinedButton(
-                    text = "重置今日已观看时长",
+                    text = tr("重置今日已观看时长", "Reset today's watch time"),
                     onClick = { showResetUsedDialog = true },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "今日已观看 ${usedMs / 60_000} 分钟。将清零今日已观看时长与当日加时额度，并恢复今日时长限制；不影响提醒次数与提醒记录。",
+                    tr("今日已观看 %d 分钟。将清零今日已观看时长与当日加时额度，并恢复今日时长限制；不影响提醒次数与提醒记录。", "Watched %d min today. This clears today's watch time and extra time, and restores today's limit; reminder count and records are not affected.", usedMs / 60_000),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                     lineHeight = 17.sp,
@@ -153,7 +155,7 @@ fun TimeLimitScreen(repo: SettingsRepository, onBack: () -> Unit) {
                 shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            ) { Text("返回") }
+            ) { Text(tr("返回", "Back")) }
         }
     }
 
@@ -162,11 +164,14 @@ fun TimeLimitScreen(repo: SettingsRepository, onBack: () -> Unit) {
             onDismissRequest = { showResetUsedDialog = false },
             shape = RoundedCornerShape(24.dp),
             containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text("重置今日已观看时长") },
+            title = { Text(tr("重置今日已观看时长", "Reset today's watch time")) },
             text = {
                 Text(
-                    "将把今日已观看的 ${usedMs / 60_000} 分钟和今日已加时的 ${extraMs / 60_000} 分钟清零，" +
-                        "并恢复今日时长限制（若今日曾解除限制也会一并恢复）。提醒次数、强制休息与提醒记录不受影响。确定重置吗？",
+                    tr(
+                        "将把今日已观看的 %d 分钟和今日已加时的 %d 分钟清零，并恢复今日时长限制（若今日曾解除限制也会一并恢复）。提醒次数、强制休息与提醒记录不受影响。确定重置吗？",
+                        "This will clear %d min watched and %d min added today, and restore today's time limit (including any unlock). Reminder count, forced rest, and records are not affected. Reset now?",
+                        usedMs / 60_000, extraMs / 60_000,
+                    ),
                 )
             },
             confirmButton = {
@@ -175,11 +180,11 @@ fun TimeLimitScreen(repo: SettingsRepository, onBack: () -> Unit) {
                     if (!GuardService.resetTodayUsedTime(ctx)) {
                         repo.resetPersistedUsedMs()
                     }
-                    resetUsedHint = "已清零今日已观看时长，并恢复今日时长限制"
-                }) { Text("确定重置") }
+                    resetUsedHint = tr("已清零今日已观看时长，并恢复今日时长限制", "Today's watch time cleared and time limit restored")
+                }) { Text(tr("确定重置", "Reset")) }
             },
             dismissButton = {
-                TextButton(onClick = { showResetUsedDialog = false }) { Text("取消") }
+                TextButton(onClick = { showResetUsedDialog = false }) { Text(tr("取消", "Cancel")) }
             },
         )
     }

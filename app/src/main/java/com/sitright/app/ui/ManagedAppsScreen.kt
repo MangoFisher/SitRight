@@ -1,5 +1,7 @@
 package com.sitright.app.ui
 
+import com.sitright.app.tr
+
 import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.compose.foundation.Image
@@ -106,9 +108,9 @@ fun ManagedAppsScreen(repo: SettingsRepository, onBack: () -> Unit) {
         }
     }
 
-    ScreenScaffold(title = "受管应用", onBack = onBack) {
+    ScreenScaffold(title = tr("受管应用", "Managed apps"), onBack = onBack) {
         Text(
-            "只有这些应用处于前台时才会启动检测、计时与遮罩。请把常看的视频类应用都加进来，修改即时生效。",
+            tr("只有这些应用处于前台时才会启动检测、计时与遮罩。请把常看的视频类应用都加进来，修改即时生效。", "Detection, timing, and overlays run only when one of these apps is in the foreground. Add the video apps your child uses; changes take effect immediately."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 13.sp,
             modifier = Modifier.padding(bottom = 8.dp),
@@ -118,12 +120,12 @@ fun ManagedAppsScreen(repo: SettingsRepository, onBack: () -> Unit) {
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("搜索应用名称或包名") },
+            placeholder = { Text(tr("搜索应用名称或包名", "Search by app name or package")) },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             trailingIcon = if (query.isNotEmpty()) {
                 {
-                    TextButton(onClick = { query = "" }) { Text("清空") }
+                    TextButton(onClick = { query = "" }) { Text(tr("清空", "Clear")) }
                 }
             } else null,
         )
@@ -132,14 +134,14 @@ fun ManagedAppsScreen(repo: SettingsRepository, onBack: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             if (selectedApps.isEmpty()) {
                 Text(
-                    "尚未选择受管应用：至少选择 1 个应用才能开启守护",
+                    tr("尚未选择受管应用：至少选择 1 个应用才能开启守护", "No managed apps selected: select at least 1 to start guarding"),
                     color = Color(0xFFFBBF24),
                     fontSize = 12.sp,
                     modifier = Modifier.padding(vertical = 2.dp),
                 )
             } else {
                 Text(
-                    "已选 ${selectedApps.size} 个 · 点击可移除",
+                    tr("已选 %d 个 · 点击可移除", "%d selected · tap to remove", selectedApps.size),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(bottom = 2.dp),
@@ -159,21 +161,21 @@ fun ManagedAppsScreen(repo: SettingsRepository, onBack: () -> Unit) {
         when {
             loading -> {
                 Text(
-                    "正在读取已安装应用…",
+                    tr("正在读取已安装应用…", "Loading installed apps…"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp),
                 )
             }
             apps.isEmpty() -> {
                 Text(
-                    "没有找到可启动的应用",
+                    tr("没有找到可启动的应用", "No launchable apps found"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp),
                 )
             }
             filteredApps.isEmpty() -> {
                 Text(
-                    "没有找到匹配的应用",
+                    tr("没有找到匹配的应用", "No matching apps"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp),
                 )
@@ -181,7 +183,7 @@ fun ManagedAppsScreen(repo: SettingsRepository, onBack: () -> Unit) {
             else -> {
                 if (query.isNotBlank()) {
                     Text(
-                        "找到 ${filteredApps.size} 个应用",
+                        tr("找到 %d 个应用", "%d apps found", filteredApps.size),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),

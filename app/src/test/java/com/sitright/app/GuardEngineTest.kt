@@ -14,9 +14,26 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
+import java.util.Locale
 
 class GuardEngineTest {
+
+    private lateinit var previousLocale: Locale
+
+    @Before
+    fun useChineseLocale() {
+        previousLocale = Locale.getDefault()
+        Locale.setDefault(Locale.SIMPLIFIED_CHINESE)
+    }
+
+    @After
+    fun restoreLocale() {
+        Locale.setDefault(previousLocale)
+    }
+
 
     private val baseWall = 1_700_000_000_000L
     private val today = "2026-12-21"

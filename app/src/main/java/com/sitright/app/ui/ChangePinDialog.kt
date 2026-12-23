@@ -25,6 +25,8 @@ import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.sitright.app.data.PinManager
+import com.sitright.app.pinKeyLabel
+import com.sitright.app.tr
 
 /** 修改家长密码：输入新密码两次，一致后保存。 */
 @Composable
@@ -46,13 +48,13 @@ fun ChangePinDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    if (first == null) "修改家长密码" else "再次输入确认",
+                    if (first == null) tr("修改家长密码", "Change parent PIN") else tr("再次输入确认", "Confirm new PIN"),
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 18.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    error ?: if (first == null) "请输入新的 6 位家长密码" else "请再输入一次新密码",
+                    error ?: if (first == null) tr("请输入新的 6 位家长密码", "Enter a new 6-digit parent PIN") else tr("请再输入一次新密码", "Enter the new PIN again"),
                     color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(top = 6.dp),
@@ -101,7 +103,7 @@ fun ChangePinDialog(
                                                     onDone()
                                                 }
                                             } else {
-                                                error = "两次输入不一致，请重新设置"
+                                                error = tr("两次输入不一致，请重新设置", "PINs do not match. Please try again")
                                                 first = null
                                                 input = ""
                                             }
@@ -112,7 +114,7 @@ fun ChangePinDialog(
                                     modifier = Modifier.size(width = 72.dp, height = 46.dp),
                                 ) {
                                     Text(
-                                        key,
+                                        pinKeyLabel(key),
                                         textAlign = TextAlign.Center,
                                         modifier = Modifier.padding(top = 10.dp),
                                         fontSize = if (key.length == 1) 20.sp else 14.sp,
@@ -125,7 +127,7 @@ fun ChangePinDialog(
                     }
                 }
                 Text(
-                    "取消",
+                    tr("取消", "Cancel"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .padding(top = 12.dp)

@@ -1,5 +1,7 @@
 package com.sitright.app.detection
 
+import com.sitright.app.tr
+
 import com.sitright.app.model.Baseline
 import com.sitright.app.model.FaceMetrics
 import kotlin.math.abs
@@ -9,21 +11,23 @@ import kotlin.math.abs
  * 不要求人脸固定居中——基准会记录当前方向下孩子自然坐姿的人脸位置，摄像头在短边或长边都可以录入。
  * 目标比例对应当前设备前摄在约 45 cm 处的人脸宽占比（按画面长边归一化，横竖屏统一）。
  */
-enum class GateIssue(val message: String) {
-    NO_FACE("未检测到人脸，请正对屏幕并保证光线充足"),
-    MULTI_FACE("画面里只能有一个人"),
-    EDGE("脸不要离开画面，往画面中间坐一点"),
-    TOO_CLOSE("离屏幕远一点，让脸刚好放进画面里的框"),
-    TOO_FAR("靠近一点，让脸刚好放进画面里的框"),
-    TILT("把头摆正，眼睛平视屏幕"),
-    PITCH("抬起头，平视屏幕"),
-    TURN("正对屏幕，不要转头"),
+enum class GateIssue(private val zh: String, private val en: String) {
+    NO_FACE("未检测到人脸，请正对屏幕并保证光线充足", "No face detected. Face the screen and check the lighting"),
+    MULTI_FACE("画面里只能有一个人", "Only one person can be in the frame"),
+    EDGE("脸不要离开画面，往画面中间坐一点", "Keep your face fully in the frame and sit toward the center"),
+    TOO_CLOSE("离屏幕远一点，让脸刚好放进画面里的框", "Move back so your face fits the frame"),
+    TOO_FAR("靠近一点，让脸刚好放进画面里的框", "Move closer so your face fits the frame"),
+    TILT("把头摆正，眼睛平视屏幕", "Straighten your head and look at the screen"),
+    PITCH("抬起头，平视屏幕", "Raise your head and look straight ahead"),
+    TURN("正对屏幕，不要转头", "Face the screen and don't turn your head");
+
+    val message: String get() = tr(zh, en)
 }
 
 object EnrollmentGate {
 
-    /** 人脸宽占允许相对目标值的偏差（±12%）。 */
-    const val RATIO_TOLERANCE = 0.12f
+    /** 录入距离区间边界允许的额外余量（±4%，避免正好在边界时因抖动被拒绝）。 */
+    const val RATIO_TOLERANCE = 0.04f
     const val ROLL_MAX_DEG = 8f
     const val PITCH_MAX_DEG = 12f
     const val YAW_MAX_DEG = 15f
@@ -42,17 +46,27 @@ object EnrollmentGate {
     const val CENTER_MAD_MAX = 0.035f
 
     /**
-     * 约 45 cm 处人脸宽 / 画面长边的目标值（MediaPipe 478 关键点外接框口径）。
-     * 横屏为华为 BTK-W00 实测（约 15%）；竖屏旋转后经长边归一化后与横屏同一口径，共用该目标值。
+     * 约 45 cm 处人脸宽 / 画面长边的实测值（MediaPipe 478 关键点外接框口径，华为 BTK-W00）。
+     * 录入建议坐在约 50 cm，45–60 cm 都属于合适区间：人脸宽占比与距离成反比。
      */
-    const val TARGET_RATIO = 0.150f
+    const val RATIO_AT_45CM = 0.150f
+    const val ENROLL_MIN_DISTANCE_CM = 45f
+    const val ENROLL_MAX_DISTANCE_CM = 60f
+    const val ENROLL_GUIDE_DISTANCE_CM = 50f
+
+    /** 引导框按约 50 cm 处的人脸大小绘制。 */
+    const val GUIDE_RATIO = RATIO_AT_45CM * 45f / ENROLL_GUIDE_DISTANCE_CM
+
+    /** 45–60 cm 对应的 ratio 区间，再向外留 4% 抖动余量（约 43–62 cm 均可通过）。 */
+    const val MIN_ENROLL_RATIO = RATIO_AT_45CM * 45f / ENROLL_MAX_DISTANCE_CM * (1f - RATIO_TOLERANCE)
+    const val MAX_ENROLL_RATIO = RATIO_AT_45CM * 45f / ENROLL_MIN_DISTANCE_CM * (1f + RATIO_TOLERANCE)
 
     /** 分析帧固定为 4:3（640×480）；竖屏旋转后画面宽为短边，宽度占比需放大 4/3。 */
     private const val LONG_EDGE_TO_SHORT_EDGE = 4f / 3f
 
     /** 目标人脸宽占当前方向预览画面宽度的比例（用于画动态引导框）。 */
     fun targetWidthFraction(orientationKey: String): Float =
-        if (orientationKey == "portrait") TARGET_RATIO * LONG_EDGE_TO_SHORT_EDGE else TARGET_RATIO
+        if (orientationKey == "portrait") GUIDE_RATIO * LONG_EDGE_TO_SHORT_EDGE else GUIDE_RATIO
 
     /** 把长边归一化的 ratio 换算回相对当前方向画面宽度的占比（用于边缘检查）。 */
     private fun frameWidthFraction(ratio: Float, orientationKey: String): Float =
@@ -77,8 +91,8 @@ object EnrollmentGate {
             }
         }
 
-        if (m.ratio > TARGET_RATIO * (1f + RATIO_TOLERANCE)) return GateIssue.TOO_CLOSE
-        if (m.ratio < TARGET_RATIO * (1f - RATIO_TOLERANCE)) return GateIssue.TOO_FAR
+        if (m.ratio > MAX_ENROLL_RATIO) return GateIssue.TOO_CLOSE
+        if (m.ratio < MIN_ENROLL_RATIO) return GateIssue.TOO_FAR
 
         if (abs(m.rollDeg) > ROLL_MAX_DEG) return GateIssue.TILT
         if (abs(m.pitchDeg) > PITCH_MAX_DEG) return GateIssue.PITCH
@@ -114,13 +128,13 @@ object EnrollmentGate {
 
     /** 录入是否足够稳定；返回 null 表示通过，否则返回给家长看的原因。 */
     fun stabilityIssue(b: Baseline, sampleCount: Int): String? {
-        if (sampleCount < MIN_SAMPLES) return "采样帧数不足，请保持不动重试"
-        if (b.ratio <= 0f) return "未采集到有效数据"
-        if (b.ratioMad / b.ratio > RATIO_MAD_RELATIVE_MAX) return "距离晃动较大"
+        if (sampleCount < MIN_SAMPLES) return tr("采样帧数不足，请保持不动重试", "Not enough samples. Hold still and try again")
+        if (b.ratio <= 0f) return tr("未采集到有效数据", "No valid data captured")
+        if (b.ratioMad / b.ratio > RATIO_MAD_RELATIVE_MAX) return tr("距离晃动较大", "Distance changed too much")
         if (b.rollMad > ANGLE_MAD_MAX_DEG || b.pitchMad > ANGLE_MAD_MAX_DEG || b.yawMad > ANGLE_MAD_MAX_DEG) {
-            return "头部晃动较大"
+            return tr("头部晃动较大", "Head moved too much")
         }
-        if (b.centerXMad > CENTER_MAD_MAX || b.centerYMad > CENTER_MAD_MAX) return "位置晃动较大"
+        if (b.centerXMad > CENTER_MAD_MAX || b.centerYMad > CENTER_MAD_MAX) return tr("位置晃动较大", "Position moved too much")
         return null
     }
 

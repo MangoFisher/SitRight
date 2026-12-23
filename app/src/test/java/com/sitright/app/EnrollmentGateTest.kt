@@ -7,13 +7,30 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
+import java.util.Locale
 
 class EnrollmentGateTest {
 
-    /** 合格样本：ratio≈15%，正脸、完整位于画面内 */
+    private lateinit var previousLocale: Locale
+
+    @Before
+    fun useChineseLocale() {
+        previousLocale = Locale.getDefault()
+        Locale.setDefault(Locale.SIMPLIFIED_CHINESE)
+    }
+
+    @After
+    fun restoreLocale() {
+        Locale.setDefault(previousLocale)
+    }
+
+
+    /** 合格样本：ratio≈13.5%（约 50 cm），正脸、完整位于画面内 */
     private fun good(
-        ratio: Float = 0.15f,
+        ratio: Float = 0.135f,
         roll: Float = 1f,
         pitch: Float = 2f,
         yaw: Float = -3f,
@@ -44,12 +61,15 @@ class EnrollmentGateTest {
     }
 
     @Test
-    fun `ratio outside tolerance is rejected`() {
-        // 目标 15.0%，±12% → [13.2%, 16.8%]
-        assertEquals(GateIssue.TOO_CLOSE, EnrollmentGate.check(good(ratio = 0.18f), "landscape"))
-        assertEquals(GateIssue.TOO_FAR, EnrollmentGate.check(good(ratio = 0.125f), "landscape"))
-        assertNull(EnrollmentGate.check(good(ratio = 0.14f), "landscape"))
-        assertNull(EnrollmentGate.check(good(ratio = 0.165f), "landscape"))
+    fun `enrollment accepts the 45 to 60 cm distance range`() {
+        // 45 cm ≈ 15.0%，50 cm ≈ 13.5%，60 cm ≈ 11.25%，边界外再留 4% 抖动余量
+        assertEquals(0.150f, EnrollmentGate.RATIO_AT_45CM, 0.0001f)
+        assertEquals(0.135f, EnrollmentGate.GUIDE_RATIO, 0.0001f)
+        assertNull(EnrollmentGate.check(good(ratio = 0.150f), "landscape"))  // ~45 cm
+        assertNull(EnrollmentGate.check(good(ratio = 0.135f), "landscape"))  // ~50 cm
+        assertNull(EnrollmentGate.check(good(ratio = 0.1125f), "landscape")) // ~60 cm
+        assertEquals(GateIssue.TOO_CLOSE, EnrollmentGate.check(good(ratio = 0.157f), "landscape"))
+        assertEquals(GateIssue.TOO_FAR, EnrollmentGate.check(good(ratio = 0.105f), "landscape"))
     }
 
     @Test
@@ -68,22 +88,22 @@ class EnrollmentGateTest {
         // 不再要求固定在画面中心：脸完整在画面内即可
         assertNull(EnrollmentGate.check(good(cx = 0.32f, cy = 0.55f), "landscape"))
         // 竖屏、摄像头在长边时，孩子自然坐在屏幕正前方，脸会偏在画面一侧
-        assertNull(EnrollmentGate.check(good(ratio = 0.15f, cx = 0.35f, cy = 0.50f), "portrait"))
-        // 但贴边仍拒绝（竖屏宽度占比 = 15% × 4/3 = 20%，右边缘 0.92 + 0.10 > 0.98）
-        assertEquals(GateIssue.EDGE, EnrollmentGate.check(good(ratio = 0.15f, cx = 0.92f, cy = 0.50f), "portrait"))
+        assertNull(EnrollmentGate.check(good(ratio = 0.135f, cx = 0.35f, cy = 0.50f), "portrait"))
+        // 但贴边仍拒绝（竖屏宽度占比 = 13.5% × 4/3 = 18%，右边缘 0.92 + 0.09 > 0.98）
+        assertEquals(GateIssue.EDGE, EnrollmentGate.check(good(ratio = 0.135f, cx = 0.92f, cy = 0.50f), "portrait"))
     }
 
     @Test
-    fun `portrait and landscape share the long-edge target ratio`() {
-        assertEquals(0.150f, EnrollmentGate.TARGET_RATIO, 0.0001f)
-        assertEquals(0.150f, EnrollmentGate.targetWidthFraction("landscape"), 0.0001f)
-        assertEquals(0.20f, EnrollmentGate.targetWidthFraction("portrait"), 0.0001f)
+    fun `portrait and landscape share the long-edge guide ratio`() {
+        assertEquals(0.135f, EnrollmentGate.GUIDE_RATIO, 0.0001f)
+        assertEquals(0.135f, EnrollmentGate.targetWidthFraction("landscape"), 0.0001f)
+        assertEquals(0.18f, EnrollmentGate.targetWidthFraction("portrait"), 0.0001f)
 
-        val portraitGood = good(ratio = 0.15f, cx = 0.35f, cy = 0.50f)
+        val portraitGood = good(ratio = 0.135f, cx = 0.35f, cy = 0.50f)
         assertNull(EnrollmentGate.check(portraitGood, "portrait"))
-        // 竖屏与横屏使用同一目标：0.15 合格，0.125 太远，0.18 太近
-        assertEquals(GateIssue.TOO_FAR, EnrollmentGate.check(good(ratio = 0.125f, cx = 0.35f, cy = 0.50f), "portrait"))
-        assertEquals(GateIssue.TOO_CLOSE, EnrollmentGate.check(good(ratio = 0.18f, cx = 0.35f, cy = 0.50f), "portrait"))
+        // 竖屏与横屏使用同一距离区间：50 cm 合格，70 cm 太远，40 cm 太近
+        assertEquals(GateIssue.TOO_FAR, EnrollmentGate.check(good(ratio = 0.10f, cx = 0.35f, cy = 0.50f), "portrait"))
+        assertEquals(GateIssue.TOO_CLOSE, EnrollmentGate.check(good(ratio = 0.17f, cx = 0.35f, cy = 0.50f), "portrait"))
     }
 
     @Test

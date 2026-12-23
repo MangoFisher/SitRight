@@ -6,17 +6,40 @@ import com.sitright.app.model.FaceMetrics
 import com.sitright.app.model.GuardConfig
 import com.sitright.app.model.ViolationType
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
+import java.util.Locale
 
 class ViolationEvaluatorTest {
 
+    private lateinit var previousLocale: Locale
+
+    @Before
+    fun useChineseLocale() {
+        previousLocale = Locale.getDefault()
+        Locale.setDefault(Locale.SIMPLIFIED_CHINESE)
+    }
+
+    @After
+    fun restoreLocale() {
+        Locale.setDefault(previousLocale)
+    }
+
+
     private val config = GuardConfig()
 
-    /** 旧版仅 ratio 校准：合成基准 roll/pitch=0、centerX=0.5、centerY=0.64 */
-    private fun legacy(ratio: Float = 0.25f): Baseline = ViolationEvaluator.legacyBaseline(ratio)!!
+    /** 通用测试基准：roll/pitch=0、centerX=0.5、centerY=0.64 */
+    private fun baseline(ratio: Float = 0.25f): Baseline = Baseline(
+        ratio = ratio,
+        rollDeg = 0f,
+        pitchDeg = 0f,
+        yawDeg = 0f,
+        centerXRatio = 0.5f,
+        centerYRatio = 0.64f,
+    )
 
     /** 个人档案基准示例：45 cm 处录入 */
     private val profileBase = Baseline(
@@ -36,46 +59,41 @@ class ViolationEvaluatorTest {
         cy: Float = 0.5f,
     ) = FaceMetrics(ratio = ratio, rollDeg = roll, pitchDeg = pitch, yawDeg = 0f, centerXRatio = cx, centerYRatio = cy)
 
-    // ---------- 旧版基准 ----------
-
-    @Test
-    fun `legacy baseline matches absolute rules`() {
-        val b = legacy(0.25f)
-        assertEquals(0.64f, b.centerYRatio, 0.0001f)
-        assertNull(ViolationEvaluator.legacyBaseline(null))
-        assertNull(ViolationEvaluator.legacyBaseline(0f))
-        assertNotNull(ViolationEvaluator.legacyBaseline(0.25f))
-    }
+    // ---------- 通用基准 ----------
 
     @Test
     fun `normal distance and posture passes`() {
         val m = metrics(ratio = 0.25f, roll = 2f, pitch = 3f, cy = 0.45f)
-        assertNull(ViolationEvaluator.assess(m, config, legacy()))
+        assertNull(ViolationEvaluator.assess(m, config, baseline()))
     }
 
     @Test
     fun `distance estimate is inversely proportional to face ratio`() {
         val m = metrics(ratio = 0.30f)
-        assertEquals(37.5f, ViolationEvaluator.estimateDistanceCm(m, config, 0.25f), 0.01f)
+        // 参考距离 50 cm：50 × 0.25 / 0.30 = 41.67 cm
+        assertEquals(41.67f, ViolationEvaluator.estimateDistanceCm(m, config, 0.25f), 0.01f)
     }
 
     @Test
     fun `too close triggers when estimated distance under threshold`() {
-        assertEquals(ViolationType.TOO_CLOSE, ViolationEvaluator.assess(metrics(ratio = 0.30f), config, legacy()))
+        // 50 × 0.25 / 0.35 = 35.7 cm < 40 cm
+        assertEquals(ViolationType.TOO_CLOSE, ViolationEvaluator.assess(metrics(ratio = 0.35f), config, baseline()))
+        // 50 × 0.25 / 0.30 = 41.7 cm，不触发
+        assertNull(ViolationEvaluator.assess(metrics(ratio = 0.30f), config, baseline()))
     }
 
     @Test
     fun `farther than baseline is fine`() {
-        assertNull(ViolationEvaluator.assess(metrics(ratio = 0.20f), config, legacy()))
+        assertNull(ViolationEvaluator.assess(metrics(ratio = 0.20f), config, baseline()))
     }
 
     @Test
     fun `tilt and pitch both map to bad posture with detail`() {
-        val tilt = ViolationEvaluator.assessDetailed(metrics(ratio = 0.25f, roll = 18f), config, legacy())
+        val tilt = ViolationEvaluator.assessDetailed(metrics(ratio = 0.25f, roll = 18f), config, baseline())
         assertEquals(ViolationType.BAD_POSTURE, tilt?.type)
         assertTrue(tilt!!.detail.contains("歪头"))
 
-        val down = ViolationEvaluator.assessDetailed(metrics(ratio = 0.25f, pitch = -25f), config, legacy())
+        val down = ViolationEvaluator.assessDetailed(metrics(ratio = 0.25f, pitch = -25f), config, baseline())
         assertEquals(ViolationType.BAD_POSTURE, down?.type)
         assertTrue(down!!.detail.contains("俯仰"))
     }
@@ -83,7 +101,7 @@ class ViolationEvaluatorTest {
     @Test
     fun `too close has priority over posture`() {
         val all = metrics(ratio = 0.35f, roll = 30f, pitch = 30f, cy = 0.85f)
-        val a = ViolationEvaluator.assessDetailed(all, config, legacy())
+        val a = ViolationEvaluator.assessDetailed(all, config, baseline())
         assertEquals(ViolationType.TOO_CLOSE, a?.type)
         assertTrue(a!!.detail.contains("距离"))
     }
@@ -99,7 +117,7 @@ class ViolationEvaluatorTest {
 
     @Test
     fun `empty metrics produce no violation`() {
-        assertNull(ViolationEvaluator.assess(FaceMetrics.NONE, config, legacy()))
+        assertNull(ViolationEvaluator.assess(FaceMetrics.NONE, config, baseline()))
     }
 
     // ---------- 个人档案基准（相对偏离，合并为 BAD_POSTURE） ----------
@@ -112,10 +130,10 @@ class ViolationEvaluatorTest {
 
     @Test
     fun `personal distance baseline triggers too close relative to it`() {
-        val close = ViolationEvaluator.assessDetailed(metrics(ratio = 0.23f, cx = 0.48f, cy = 0.58f), config, profileBase)
+        val close = ViolationEvaluator.assessDetailed(metrics(ratio = 0.27f, cx = 0.48f, cy = 0.58f), config, profileBase)
         assertEquals(ViolationType.TOO_CLOSE, close?.type)
-        // 45 × 0.20 / 0.22 = 40.9 cm
-        assertNull(ViolationEvaluator.assess(metrics(ratio = 0.22f, cx = 0.48f, cy = 0.58f), config, profileBase))
+        // 50 × 0.20 / 0.24 = 41.7 cm
+        assertNull(ViolationEvaluator.assess(metrics(ratio = 0.24f, cx = 0.48f, cy = 0.58f), config, profileBase))
     }
 
     @Test

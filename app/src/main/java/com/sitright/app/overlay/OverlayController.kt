@@ -1,5 +1,8 @@
 package com.sitright.app.overlay
 
+import com.sitright.app.pinKeyLabel
+import com.sitright.app.tr
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -106,7 +109,7 @@ class OverlayController(
      */
     fun showBanner(text: String) {
         mainHandler.removeCallbacks(bannerHide)
-        val bodyText = if (text == "还剩 1 分钟") "观看时间还剩 1 分钟，记得让眼睛休息一下" else text
+        val bodyText = if (text == tr("还剩 1 分钟", "1 minute left")) tr("观看时间还剩 1 分钟，记得让眼睛休息一下", "1 minute of watch time left. Remember to rest your eyes") else text
         if (bannerView == null) {
             val built = buildBannerView(bodyText)
             val screenW = appContext.resources.displayMetrics.widthPixels
@@ -167,7 +170,7 @@ class OverlayController(
             setPadding(dp(12), 0, 0, 0)
         }
         val title = TextView(appContext).apply {
-            text = "SitRight · 观看时间提醒"
+            text = tr("SitRight · 观看时间提醒", "SitRight · Screen time reminder")
             textSize = 12f
             setTextColor(0xFF93C5FD.toInt())
             typeface = Typeface.DEFAULT_BOLD
@@ -279,7 +282,7 @@ class OverlayController(
         }
         val title = textView("", 34f, Color.WHITE, bold = true)
         title.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-        val sub = textView("坐好后遮罩会自动消失", 17f, 0xFFB8C4D0.toInt())
+        val sub = textView(tr("坐好后遮罩会自动消失", "The overlay disappears once posture is corrected"), 17f, 0xFFB8C4D0.toInt())
         sub.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(14)
         }
@@ -308,16 +311,16 @@ class OverlayController(
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(24), dp(24), dp(24), dp(24))
         }
-        val t1 = textView("休息一下", 40f, Color.WHITE, bold = true)
+        val t1 = textView(tr("休息一下", "Take a rest"), 40f, Color.WHITE, bold = true)
         t1.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-        val t2 = textView("眼睛看看远处，放松一下", 20f, 0xFFB8C4D0.toInt())
+        val t2 = textView(tr("眼睛看看远处，放松一下", "Look into the distance and relax your eyes"), 20f, 0xFFB8C4D0.toInt())
         t2.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) }
         val countdown = textView("05:00", 68f, 0xFF8BD5FF.toInt(), bold = true)
         countdown.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(28)
             bottomMargin = dp(20)
         }
-        val t3 = textView("休息期间暂停观看计时", 15f, 0xFF8A97A6.toInt())
+        val t3 = textView(tr("休息期间暂停观看计时", "Watch time is paused during the rest"), 15f, 0xFF8A97A6.toInt())
         t3.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         col.addView(t1)
         col.addView(t2)
@@ -358,13 +361,13 @@ class OverlayController(
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(24), dp(24), dp(24), dp(24))
         }
-        lock.addView(textView("今天的观看时间已用完", 30f, Color.WHITE, bold = true).apply {
+        lock.addView(textView(tr("今天的观看时间已用完", "Today's screen time is used up"), 30f, Color.WHITE, bold = true).apply {
             layoutParams = fullWidthLp(0)
         })
-        lock.addView(textView("请找家长输入密码解锁", 18f, 0xFFB8C4D0.toInt()).apply {
+        lock.addView(textView(tr("请找家长输入密码解锁", "Ask your parent to unlock with the PIN"), 18f, 0xFFB8C4D0.toInt()).apply {
             layoutParams = fullWidthLp(16)
         })
-        val unlockBtn = tapButton("家长解锁", 0xFF2563EB.toInt(), Color.WHITE, bold = true)
+        val unlockBtn = tapButton(tr("家长解锁", "Parent unlock"), 0xFF2563EB.toInt(), Color.WHITE, bold = true)
         unlockBtn.layoutParams = LinearLayout.LayoutParams(dp(220), dp(56)).apply { topMargin = dp(32) }
         unlockBtn.setOnClickListener { showPinPanel() }
         lock.addView(unlockBtn)
@@ -376,7 +379,7 @@ class OverlayController(
             setPadding(dp(24), dp(24), dp(24), dp(24))
             visibility = View.GONE
         }
-        pin.addView(textView("家长验证", 24f, Color.WHITE, bold = true).apply {
+        pin.addView(textView(tr("家长验证", "Parent verification"), 24f, Color.WHITE, bold = true).apply {
             layoutParams = fullWidthLp(0)
         })
         val dots = textView("", 30f, Color.WHITE, bold = true)
@@ -388,7 +391,7 @@ class OverlayController(
         pin.addView(buildKeypad().apply {
             layoutParams = fullWidthLp(8)
         })
-        val cancel = tapButton("取消", 0xFF2A303B.toInt(), 0xFFE5E7EB.toInt(), bold = false)
+        val cancel = tapButton(tr("取消", "Cancel"), 0xFF2A303B.toInt(), 0xFFE5E7EB.toInt(), bold = false)
         cancel.layoutParams = LinearLayout.LayoutParams(dp(180), dp(46)).apply { topMargin = dp(10) }
         cancel.setOnClickListener { showLockPanel() }
         pin.addView(cancel)
@@ -400,10 +403,10 @@ class OverlayController(
             setPadding(dp(24), dp(24), dp(24), dp(24))
             visibility = View.GONE
         }
-        action.addView(textView("密码正确", 24f, Color.WHITE, bold = true).apply {
+        action.addView(textView(tr("密码正确", "PIN correct"), 24f, Color.WHITE, bold = true).apply {
             layoutParams = fullWidthLp(0)
         })
-        action.addView(textView("输入要加时的分钟数（1–60）", 16f, 0xFFB8C4D0.toInt()).apply {
+        action.addView(textView(tr("输入要加时的分钟数（1–60）", "Enter minutes to add (1–60)"), 16f, 0xFFB8C4D0.toInt()).apply {
             layoutParams = fullWidthLp(10)
         })
         val inputRow = LinearLayout(appContext).apply {
@@ -427,7 +430,7 @@ class OverlayController(
         }
         val etLp = LinearLayout.LayoutParams(dp(120), dp(54))
         inputRow.addView(et, etLp)
-        inputRow.addView(textView("分钟", 20f, Color.WHITE, bold = false).apply {
+        inputRow.addView(textView(tr("分钟", "min"), 20f, Color.WHITE, bold = false).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 marginStart = dp(10)
             }
@@ -440,7 +443,7 @@ class OverlayController(
         val confirmAdd = {
             val minutes = et.text?.toString()?.trim()?.toIntOrNull()
             if (minutes == null || minutes < MIN_ADD_MINUTES || minutes > MAX_ADD_MINUTES) {
-                addErr.text = "请输入 $MIN_ADD_MINUTES–$MAX_ADD_MINUTES 之间的整数分钟数"
+                addErr.text = tr("请输入 %d–%d 之间的整数分钟数", "Enter a whole number of minutes between %d and %d", MIN_ADD_MINUTES, MAX_ADD_MINUTES)
                 false
             } else {
                 addErr.text = ""
@@ -459,17 +462,17 @@ class OverlayController(
         et.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) confirmAdd() else false
         }
-        val addConfirm = tapButton("确认加时", 0xFF2563EB.toInt(), Color.WHITE, bold = true)
+        val addConfirm = tapButton(tr("确认加时", "Add time"), 0xFF2563EB.toInt(), Color.WHITE, bold = true)
         addConfirm.layoutParams = LinearLayout.LayoutParams(dp(300), dp(54)).apply { topMargin = dp(14) }
         addConfirm.setOnClickListener { confirmAdd() }
 
-        val unlockToday = tapButton("解除今日限制（今日不再锁定）", 0xFF374151.toInt(), 0xFFF3F4F6.toInt(), bold = false)
+        val unlockToday = tapButton(tr("解除今日限制（今日不再锁定）", "Unlock today (no more lock today)"), 0xFF374151.toInt(), 0xFFF3F4F6.toInt(), bold = false)
         unlockToday.layoutParams = LinearLayout.LayoutParams(dp(300), dp(54)).apply { topMargin = dp(12) }
         unlockToday.setOnClickListener {
             listener.onUnlockToday()
             showLockPanel()
         }
-        val backToLock = tapButton("返回", 0xFF2A303B.toInt(), 0xFFE5E7EB.toInt(), bold = false)
+        val backToLock = tapButton(tr("返回", "Back"), 0xFF2A303B.toInt(), 0xFFE5E7EB.toInt(), bold = false)
         backToLock.layoutParams = LinearLayout.LayoutParams(dp(180), dp(44)).apply { topMargin = dp(12) }
         backToLock.setOnClickListener { showLockPanel() }
 
@@ -511,7 +514,7 @@ class OverlayController(
             for (label in row) {
                 val isDigit = label.length == 1
                 val key = tapButton(
-                    label,
+                    pinKeyLabel(label),
                     0xFF232A36.toInt(),
                     0xFFF3F4F6.toInt(),
                     bold = isDigit,
@@ -548,7 +551,7 @@ class OverlayController(
                 showActionPanel()
             } else {
                 updateDots()
-                pinError?.text = "密码不对，请再试一次"
+                pinError?.text = tr("密码不对，请再试一次", "Wrong PIN. Please try again")
             }
         }
     }

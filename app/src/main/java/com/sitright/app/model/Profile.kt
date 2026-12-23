@@ -32,4 +32,6 @@ data class Baseline(
     val centerYMad: Float = 0f,
     val holdSeconds: Float = 10f,
     val enrolledAtWall: Long = 0L,
+    /** 未录入任何个人基准时使用的儿童默认兜底基准（不持久化） */
+    val isDefault: Boolean = false,
 )

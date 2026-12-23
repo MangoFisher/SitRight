@@ -8,9 +8,26 @@ import com.sitright.app.ui.buildLogEntries
 import com.sitright.app.ui.formatRecordDuration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
+import java.util.Locale
 
 class RecordsLogEntryTest {
+
+    private lateinit var previousLocale: Locale
+
+    @Before
+    fun useChineseLocale() {
+        previousLocale = Locale.getDefault()
+        Locale.setDefault(Locale.SIMPLIFIED_CHINESE)
+    }
+
+    @After
+    fun restoreLocale() {
+        Locale.setDefault(previousLocale)
+    }
+
 
     private fun row(
         id: Long,

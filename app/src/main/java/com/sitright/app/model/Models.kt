@@ -1,12 +1,20 @@
 package com.sitright.app.model
 
+import com.sitright.app.tr
+
 /**
  * 违规 / 提醒类型：只分“视距过近”和“坐姿不端正”两类，顺序即优先级（靠前的先命中）。
  * 歪头 / 低头 / 趴桌 / 侧靠合并为 BAD_POSTURE，具体是哪一项超标记录在事件的 note（detail）里，仅用于调参。
  */
-enum class ViolationType(val label: String) {
-    TOO_CLOSE("离屏幕远一点哦"),
-    BAD_POSTURE("坐直一点哦"),
+enum class ViolationType {
+    TOO_CLOSE,
+    BAD_POSTURE;
+
+    val label: String
+        get() = when (this) {
+            TOO_CLOSE -> tr("离屏幕远一点哦", "Move back from the screen")
+            BAD_POSTURE -> tr("坐直一点哦", "Sit up straight")
+        }
 }
 
 /** 守护引擎状态。 */
@@ -32,8 +40,8 @@ data class GuardConfig(
     val expiryWarningEnabled: Boolean = true,
     /** 违规 / 强制休息 / 时长锁时的语音播报（系统 TTS） */
     val voiceEnabled: Boolean = true,
-    /** 校准时的建议距离（厘米），用于把基准人脸宽度占比换算成绝对距离。 */
-    val baselineDistanceCm: Float = 45f,
+    /** 录入基准的参考距离（厘米，约 50 cm；录入区间 45–60 cm），用于把基准人脸宽度占比换算成绝对距离。 */
+    val baselineDistanceCm: Float = 50f,
 )
 
 /** 单帧人脸度量（由 FaceAnalyzer 输出）。 */
@@ -65,17 +73,31 @@ data class FaceMetrics(
 
 data class FaceSample(val metrics: FaceMetrics, val timestampElapsed: Long)
 
-enum class RecordType(val label: String) {
-    REMINDER("提醒"),
-    FORCED_REST_START("开始强制休息"),
-    FORCED_REST_END("强制休息结束"),
-    TIME_LOCKED("时长用尽锁定"),
-    EXPIRY_WARNING("到期前提醒"),
-    ADD_TIME("家长加时"),
-    UNLOCK_TODAY("家长解除今日限制"),
-    RESET_COUNT("家长重置提醒次数"),
-    RESET_USED_TIME("家长重置今日时长"),
-    NO_FACE("离开画面"),
+enum class RecordType {
+    REMINDER,
+    FORCED_REST_START,
+    FORCED_REST_END,
+    TIME_LOCKED,
+    EXPIRY_WARNING,
+    ADD_TIME,
+    UNLOCK_TODAY,
+    RESET_COUNT,
+    RESET_USED_TIME,
+    NO_FACE;
+
+    val label: String
+        get() = when (this) {
+            REMINDER -> tr("提醒", "Reminder")
+            FORCED_REST_START -> tr("开始强制休息", "Forced rest started")
+            FORCED_REST_END -> tr("强制休息结束", "Forced rest ended")
+            TIME_LOCKED -> tr("时长用尽锁定", "Time limit locked")
+            EXPIRY_WARNING -> tr("到期前提醒", "Expiry warning")
+            ADD_TIME -> tr("家长加时", "Extra time added")
+            UNLOCK_TODAY -> tr("家长解除今日限制", "Today's limit unlocked")
+            RESET_COUNT -> tr("家长重置提醒次数", "Reminder count reset")
+            RESET_USED_TIME -> tr("家长重置今日时长", "Watch time reset")
+            NO_FACE -> tr("离开画面", "Left frame")
+        }
 }
 
 data class RecordEvent(

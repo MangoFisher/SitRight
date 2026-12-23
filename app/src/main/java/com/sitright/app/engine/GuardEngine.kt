@@ -1,5 +1,7 @@
 package com.sitright.app.engine
 
+import com.sitright.app.tr
+
 import com.sitright.app.model.EngineMode
 import com.sitright.app.model.GuardConfig
 import com.sitright.app.model.OverlayKind
@@ -309,7 +311,7 @@ class GuardEngine(persisted: PersistedState) {
             }
             if (cfg.expiryWarningEnabled && !warned1 && remaining <= WARN_1_MIN_MS) {
                 warned1 = true
-                banner = "还剩 1 分钟"
+                banner = tr("还剩 1 分钟", "1 minute left")
                 events += RecordEvent(RecordType.EXPIRY_WARNING, null, "1", input.nowWall)
             }
         }
