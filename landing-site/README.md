@@ -20,12 +20,11 @@ python3 -m http.server 8080
 - `site.css` — 页面自有样式：应用界面模拟、响应式与细节
 - `media/` — 客户提供的 SitRight 标志、favicon；`media/fonts/` 是按页面用字裁剪的 Noto Sans SC（可变字重）与 Noto Serif SC（500）子集字体，离线自托管
 - `share.jpg` — 社交分享封面（由首页首屏截图生成）
-- `assets/` — 设计工具包原样拷贝（system / cards / motion / layout / moments / effects / icons）
-- `assets/icons/` — 页面用到的真实应用图标及其来源记录 `icons-credits.json`
+- `assets/` — 设计工具包中站点实际加载的运行时文件（system / cards / motion / layout / moments / effects / icons，共 24 个），另保留图标来源记录 `icons-credits.json`
 
 ## 修改提示
 
 - 文案、价格、联系方式都直接写在 `index.html` 中；目前没有价格、下载地址或联系邮箱，因此没有虚构这些内容。
 - 主行动按钮「查看安装步骤」在导航、首屏、页尾与手机端保持一致，指向 `#install`。
 - 版权年份在 `index.html` 页脚；上线前替换为真实域名并打开 `<link rel="canonical">` 注释。
-- 应用截图区域全部为可编辑的 HTML/CSS 界面（`.ui-sr`），不是位图；真实设备截图在仓库 `marketing/` 目录中可作对照。
+- 应用截图区域全部为可编辑的 HTML/CSS 界面（`.ui-sr`），不是位图；真实设备截图在本地 `marketing/` 目录中可作对照（该目录已 `gitignore`，不随仓库提交）。
