@@ -75,6 +75,7 @@ class GuardService : LifecycleService() {
     private lateinit var overlay: OverlayController
     private lateinit var appMonitor: ForegroundAppMonitor
     private lateinit var engine: GuardEngine
+    private lateinit var volumeController: MediaVolumeController
     private lateinit var voice: VoicePrompter
     private lateinit var powerManager: PowerManager
     private lateinit var keyguardManager: KeyguardManager
@@ -111,6 +112,7 @@ class GuardService : LifecycleService() {
         keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         appMonitor = ForegroundAppMonitor(this)
+        volumeController = MediaVolumeController(this)
         overlay = OverlayController(this, pinManager, object : OverlayController.Listener {
             override fun onAddTime(minutes: Int) {
                 engine.addExtraTime(minutes)
@@ -118,6 +120,7 @@ class GuardService : LifecycleService() {
                 records.insert(RecordEvent(RecordType.ADD_TIME, null, "+${minutes}min"))
                 settings.publishUsedMs(engine.snapshot().usedMsToday)
                 overlay.showOverlay(com.sitright.app.model.OverlaySpec(OverlayKind.NONE))
+                volumeController.setMuted(false)
                 updateNotification(force = true)
                 if (settings.currentConfig().voiceEnabled) voice.speak(tr("已加时%d分钟", "%d minutes added", minutes))
             }
@@ -126,6 +129,8 @@ class GuardService : LifecycleService() {
                 engine.unlockToday()
                 persistState(force = true)
                 records.insert(RecordEvent(RecordType.UNLOCK_TODAY))
+                overlay.showOverlay(com.sitright.app.model.OverlaySpec(OverlayKind.NONE))
+                volumeController.setMuted(false)
                 updateNotification(force = true)
                 if (settings.currentConfig().voiceEnabled) voice.speak(tr("已解除今日限制", "Today's limit unlocked"))
             }
@@ -133,7 +138,7 @@ class GuardService : LifecycleService() {
         engine = GuardEngine(settings.loadEngineState())
         lastSaved = engine.snapshot()
         cameraExecutor = Executors.newSingleThreadExecutor()
-        voice = VoicePrompter(this)
+        voice = VoicePrompter(this, volumeController)
         voice.init()
 
         createChannel()
@@ -168,6 +173,7 @@ class GuardService : LifecycleService() {
                 records.insert(RecordEvent(RecordType.RESET_USED_TIME))
                 settings.publishUsedMs(0L)
                 overlay.showOverlay(com.sitright.app.model.OverlaySpec(OverlayKind.NONE))
+                volumeController.setMuted(false)
                 updateNotification(force = true)
             }
             ACTION_RELOAD_STATE -> {
@@ -187,6 +193,7 @@ class GuardService : LifecycleService() {
         overlay.removeAll()
         unbindCamera()
         voice.shutdown()
+        volumeController.setMuted(false)
         cameraExecutor.shutdown()
         _running.value = false
         super.onDestroy()
@@ -202,6 +209,7 @@ class GuardService : LifecycleService() {
 
         if (!guardEnabled) {
             overlay.showOverlay(com.sitright.app.model.OverlaySpec(OverlayKind.NONE))
+            volumeController.setMuted(false)
             unbindCamera()
             persistState(force = true)
             stopSelf()
@@ -247,6 +255,8 @@ class GuardService : LifecycleService() {
     private fun handleOutput(out: TickOutput, cfg: GuardConfig, nowElapsed: Long) {
         // 悬浮窗
         overlay.showOverlay(out.overlay)
+        // 时长锁全屏遮罩显示期间静音媒体流，遮罩消失（加时 / 解锁 / 离开受管应用 / 熄屏）立即恢复
+        volumeController.setMuted(out.overlay.kind == OverlayKind.TIME_LOCK)
         out.banner?.let { overlay.showBanner(it) }
 
         // 摄像头按需绑定

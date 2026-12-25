@@ -1,7 +1,6 @@
 package com.sitright.app.service
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -12,15 +11,18 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import java.util.Locale
-import kotlin.math.roundToInt
 
 /**
  * 语音提醒：基于系统 TextToSpeech（华为/HarmonyOS 自带中文语音引擎），播报期间申请
  * AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK 让正在播放的视频 / 音频自动压低，播报结束（或超时兜底）后释放焦点恢复原音量。
+ * 媒体音量的压低与恢复统一交给 [MediaVolumeController]，避免与时长锁静音互相覆盖。
  * 初始化是异步的：初始化完成前的第一条播报会先缓存，就绪后自动补播。
  * 引擎不可用 / 缺少中文语音包时静默降级，不影响遮罩提醒。
  */
-class VoicePrompter(context: Context) {
+class VoicePrompter(
+    context: Context,
+    private val volume: MediaVolumeController,
+) {
 
     private val appContext = context.applicationContext
     private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -34,11 +36,6 @@ class VoicePrompter(context: Context) {
 
     private var hasAudioFocus: Boolean = false
     private var currentUtteranceId: String? = null
-
-    /** 播报期间被我们手动压低的媒体音量原值；null 表示当前没有处于“压低”状态。 */
-    private var duckedSavedVolume: Int? = null
-    private val prefs: SharedPreferences =
-        appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     /**
      * TTS 实际输出走「闹钟」音频流（STREAM_ALARM）：
@@ -99,7 +96,6 @@ class VoicePrompter(context: Context) {
 
     fun init() {
         if (tts != null) return
-        recoverStaleDuck()
         try {
             tts = TextToSpeech(appContext) { status ->
                 if (status != TextToSpeech.SUCCESS) {
@@ -167,7 +163,7 @@ class VoicePrompter(context: Context) {
         val id = "sitright_${++seq}"
         currentUtteranceId = id
         acquireDuckFocus()
-        duckMediaVolume()
+        volume.duck()
         mainHandler.removeCallbacks(focusTimeoutRunnable)
         mainHandler.postDelayed(focusTimeoutRunnable, timeoutFor(text))
         runCatching {
@@ -176,7 +172,7 @@ class VoicePrompter(context: Context) {
                 putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, SPEECH_VOLUME)
             }
             val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, id)
-            Log.i(TAG, "TTS speak: $text (result=$result, duckFocus=$hasAudioFocus, duckVolume=${duckedSavedVolume != null})")
+            Log.i(TAG, "TTS speak: $text (result=$result, duckFocus=$hasAudioFocus)")
             if (result != TextToSpeech.SUCCESS) {
                 currentUtteranceId = null
                 releaseDuckFocus()
@@ -184,66 +180,6 @@ class VoicePrompter(context: Context) {
         }.onFailure {
             currentUtteranceId = null
             releaseDuckFocus()
-        }
-    }
-
-    /**
-     * 把媒体音量压到原值的约 5%（向上取整、至少 0；例如原音量 8/15 → 0~1），
-     * 配合 Audio Focus ducking 保证语音清晰；原值持久化，播报结束或进程重启时恢复。
-     */
-    private fun duckMediaVolume() {
-        runCatching {
-            // 已经处于压低状态（连续播报）时不覆盖最初保存的音量
-            val saved = duckedSavedVolume ?: audioManager.getStreamVolume(AudioManager.STREAM_MUSIC).also { original ->
-                duckedSavedVolume = original
-                prefs.edit()
-                    .putBoolean(KEY_DUCK_ACTIVE, true)
-                    .putInt(KEY_SAVED_VOLUME, original)
-                    .apply()
-            }
-            val target = (saved * DUCK_FACTOR).roundToInt().coerceIn(0, audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
-            if (audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) != target) {
-                audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
-            }
-            Log.i(TAG, "duck media volume: $saved -> $target")
-        }
-    }
-
-    /** 恢复被压低的媒体音量（若处于压低状态）。 */
-    private fun restoreMediaVolume() {
-        val saved = duckedSavedVolume
-        if (saved != null) {
-            runCatching {
-                audioManager.setStreamVolume(
-                    AudioManager.STREAM_MUSIC,
-                    saved.coerceIn(0, audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)),
-                    0,
-                )
-                Log.i(TAG, "restore media volume -> $saved")
-            }
-            duckedSavedVolume = null
-        }
-        runCatching {
-            prefs.edit().putBoolean(KEY_DUCK_ACTIVE, false).remove(KEY_SAVED_VOLUME).apply()
-        }
-    }
-
-    /** 上次进程在播报压低期间被杀（或崩溃）时，启动就把媒体音量恢复回去。 */
-    private fun recoverStaleDuck() {
-        runCatching {
-            if (prefs.getBoolean(KEY_DUCK_ACTIVE, false)) {
-                val saved = prefs.getInt(KEY_SAVED_VOLUME, -1)
-                if (saved >= 0) {
-                    audioManager.setStreamVolume(
-                        AudioManager.STREAM_MUSIC,
-                        saved.coerceIn(0, audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)),
-                        0,
-                    )
-                    Log.w(TAG, "recovered stale ducked media volume -> $saved")
-                }
-                duckedSavedVolume = null
-                prefs.edit().putBoolean(KEY_DUCK_ACTIVE, false).remove(KEY_SAVED_VOLUME).apply()
-            }
         }
     }
 
@@ -272,7 +208,7 @@ class VoicePrompter(context: Context) {
 
     private fun releaseDuckFocus() {
         mainHandler.removeCallbacks(focusTimeoutRunnable)
-        restoreMediaVolume()
+        volume.unduck()
         if (!hasAudioFocus) return
         hasAudioFocus = false
         runCatching { audioManager.abandonAudioFocusRequest(focusRequest) }
@@ -298,11 +234,6 @@ class VoicePrompter(context: Context) {
 
     companion object {
         private const val TAG = "SitRightVoice"
-        private const val PREFS_NAME = "sitright_voice"
-        private const val KEY_DUCK_ACTIVE = "duck_active"
-        private const val KEY_SAVED_VOLUME = "duck_saved_volume"
-        /** 播报期间媒体音量压到原值的 5% */
-        private const val DUCK_FACTOR = 0.05f
         /** 闹钟流播报音量比例（0–1） */
         private const val SPEECH_VOLUME = 0.85f
     }

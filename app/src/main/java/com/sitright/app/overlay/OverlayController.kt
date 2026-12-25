@@ -364,7 +364,7 @@ class OverlayController(
         lock.addView(textView(tr("今天的观看时间已用完", "Today's screen time is used up"), 30f, Color.WHITE, bold = true).apply {
             layoutParams = fullWidthLp(0)
         })
-        lock.addView(textView(tr("请找家长输入密码解锁", "Ask your parent to unlock with the PIN"), 18f, 0xFFB8C4D0.toInt()).apply {
+        lock.addView(textView(tr("已自动静音 · 请找家长输入密码解锁", "Sound muted · Ask your parent to unlock with the PIN"), 18f, 0xFFB8C4D0.toInt()).apply {
             layoutParams = fullWidthLp(16)
         })
         val unlockBtn = tapButton(tr("家长解锁", "Parent unlock"), 0xFF2563EB.toInt(), Color.WHITE, bold = true)
