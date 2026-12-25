@@ -8,8 +8,8 @@ plugins {
 val keystorePath = System.getenv("SITRIGHT_KEYSTORE_PATH")
 val keystorePassword = System.getenv("SITRIGHT_KEYSTORE_PASSWORD")
 val keyAliasEnv = System.getenv("SITRIGHT_KEY_ALIAS")
-val keyPassword = System.getenv("SITRIGHT_KEY_PASSWORD")
-val hasReleaseKeystore = listOf(keystorePath, keystorePassword, keyAliasEnv, keyPassword)
+val keyPasswordEnv = System.getenv("SITRIGHT_KEY_PASSWORD")
+val hasReleaseKeystore = listOf(keystorePath, keystorePassword, keyAliasEnv, keyPasswordEnv)
     .all { !it.isNullOrBlank() }
 
 val appVersionName = providers.gradleProperty("appVersionName").orElse("0.1.0")
@@ -32,9 +32,10 @@ android {
         if (hasReleaseKeystore) {
             create("release") {
                 storeFile = file(keystorePath!!)
+                storeType = System.getenv("SITRIGHT_STORE_TYPE") ?: "PKCS12"
                 storePassword = keystorePassword
                 keyAlias = keyAliasEnv
-                keyPassword = keyPassword
+                keyPassword = keyPasswordEnv
             }
         }
     }
