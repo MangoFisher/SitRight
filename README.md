@@ -26,7 +26,7 @@
 ## 发布安装包
 
 网站上的「下载 APK」指向 GitHub Releases 的最新版资源：
-`https://github.com/MangoFisher/SiteRight/releases/latest/download/SitRight.apk`，资源名固定为 `SitRight.apk`，发布工作流会自动按此名归档。
+`https://github.com/MangoFisher/SitRight/releases/latest/download/SitRight.apk`，资源名固定为 `SitRight.apk`，发布工作流会自动按此名归档。
 
 推送 `v*` 标签即可发布新版本：
 

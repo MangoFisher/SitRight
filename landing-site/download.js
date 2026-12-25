@@ -1,6 +1,6 @@
 // 运行时从 GitHub Releases 读取最新 APK 的地址、版本与大小。
 // 请求失败时保留 index.html 里的静态链接（releases/latest/download/SitRight.apk）。
-const REPO = "MangoFisher/SiteRight";
+const REPO = "MangoFisher/SitRight";
 const ASSET = "SitRight.apk";
 
 function formatSize(bytes) {

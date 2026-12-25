@@ -26,7 +26,7 @@ python3 -m http.server 8080
 ## 修改提示
 
 - 文案、价格、联系方式都直接写在 `index.html` 中；目前没有价格与联系邮箱，因此没有虚构这些内容。
-- 下载按钮（`data-download-apk`）默认指向 GitHub Releases 最新资源 `https://github.com/MangoFisher/SiteRight/releases/latest/download/SitRight.apk`；安装区的 `data-download-meta` 在 `download.js` 成功取到最新 Release 后显示版本与大小。发布新版本只需推送 `v*` 标签，见根目录 README。
+- 下载按钮（`data-download-apk`）默认指向 GitHub Releases 最新资源 `https://github.com/MangoFisher/SitRight/releases/latest/download/SitRight.apk`；安装区的 `data-download-meta` 在 `download.js` 成功取到最新 Release 后显示版本与大小。发布新版本只需推送 `v*` 标签，见根目录 README。
 - 主行动按钮为「下载 APK」（导航、首屏、安装区、页尾与页脚），「查看安装步骤」作为首屏次要按钮和安装区锚点。
-- 版权年份在 `index.html` 页脚；`<link rel="canonical">` 与 `og:image` / `og:url` 当前指向 GitHub Pages 地址 `https://mangofisher.github.io/SiteRight/`，绑定自定义域名后需同步替换。
+- 版权年份在 `index.html` 页脚；`<link rel="canonical">` 与 `og:image` / `og:url` 当前指向 GitHub Pages 地址 `https://mangofisher.github.io/SitRight/`，绑定自定义域名后需同步替换。
 - 应用截图区域全部为可编辑的 HTML/CSS 界面（`.ui-sr`），不是位图；真实设备截图在本地 `marketing/` 目录中可作对照（该目录已 `gitignore`，不随仓库提交）。
