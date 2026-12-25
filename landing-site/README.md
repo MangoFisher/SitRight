@@ -26,5 +26,5 @@ python3 -m http.server 8080
 
 - 文案、价格、联系方式都直接写在 `index.html` 中；目前没有价格、下载地址或联系邮箱，因此没有虚构这些内容。
 - 主行动按钮「查看安装步骤」在导航、首屏、页尾与手机端保持一致，指向 `#install`。
-- 版权年份在 `index.html` 页脚；上线前替换为真实域名并打开 `<link rel="canonical">` 注释。
+- 版权年份在 `index.html` 页脚；`<link rel="canonical">` 与 `og:image` / `og:url` 当前指向 GitHub Pages 地址 `https://mangofisher.github.io/SiteRight/`，绑定自定义域名后需同步替换。
 - 应用截图区域全部为可编辑的 HTML/CSS 界面（`.ui-sr`），不是位图；真实设备截图在本地 `marketing/` 目录中可作对照（该目录已 `gitignore`，不随仓库提交）。
