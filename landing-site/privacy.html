@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-radius="soft" data-buttons="solid">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>隐私政策：SitRight 儿童平板视频守护应用</title>
+<meta name="description" content="SitRight 不申请网络权限，前摄画面只在本机内存中分析，不保存、不上传；设备上只保留文字提醒记录与家长设置。">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<meta name="theme-color" content="#f3f1ec">
+<link rel="icon" href="media/favicon.png" type="image/png">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<style>
+@font-face { font-family: "Noto Sans SC"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("media/fonts/noto-sans-sc-var.woff2") format("woff2"); }
+@font-face { font-family: "Noto Serif SC"; font-style: normal; font-weight: 500; font-display: swap; src: url("media/fonts/noto-serif-sc-500.woff2") format("woff2"); }
+:root {
+  --p-bg: #f3f1ec; --p-surface: #e6e2d9; --p-ink: #1d2530; --p-muted: #5a6270;
+  --p-accent: #2c5877; --p-accent-ink: #ffffff; --p-action: #2c5877; --p-action-ink: #ffffff;
+  --font-display: "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-text: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --display-weight: 500; --display-tracking: -0.015em; --display-tracking-xl: -0.03em;
+}
+.legal { padding: calc(var(--nav) + 72px) 0 96px; }
+.legal .wrap { display: block; }
+.legal__inner { max-width: 760px; }
+.legal__back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 32px; font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.legal h1 { font-size: clamp(34px, 3vw + 18px, 52px); margin-bottom: 16px; }
+.legal__lede { font-size: var(--t-lead); line-height: 1.65; color: var(--ink); margin-bottom: 16px; max-width: 44ch; }
+.legal__date { font-size: var(--t-small); color: var(--muted); margin-bottom: 48px; }
+.legal h2 { font-size: 24px; line-height: 1.3; margin: 44px 0 14px; }
+.legal p, .legal li { font-size: var(--t-body); line-height: 1.8; color: var(--ink); }
+.legal p + p { margin-top: 12px; }
+.legal ul { list-style: disc; padding-left: 1.3em; display: grid; gap: 8px; margin-top: 12px; }
+.legal a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.legal__foot { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); font-size: var(--t-small); color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px 24px; }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="nav__logo" href="index.html#top"><img src="media/sitright-mark.png" alt="" style="height:28px;width:auto;margin-top:-2px">SitRight</a>
+    <div class="nav__actions" style="margin-left:auto"><a class="btn btn--primary" href="index.html#install">查看安装步骤</a></div>
+  </div>
+</header>
+<main class="legal">
+  <div class="wrap">
+    <div class="legal__inner">
+      <a class="legal__back" href="index.html#top">← 返回 SitRight 首页</a>
+      <h1>隐私政策</h1>
+      <p class="legal__lede">SitRight 不申请网络权限。下面说明应用在本机处理哪些信息、保存什么，以及不会做什么。</p>
+      <p class="legal__date">更新日期：2026 年 12 月 24 日</p>
+
+      <h2>相机画面</h2>
+      <p>当受管应用在前台、屏幕点亮且未锁屏时，SitRight 会开启前置摄像头，以每秒 2 到 5 帧的帧率在设备内存中分析人脸大小、头部角度和位置，用来估算观看距离和判断坐姿。</p>
+      <p>画面帧不写入存储，不生成缩略图，不保存人脸特征，也不会上传。离开受管应用、熄屏或锁屏时，摄像头分析停止并释放。</p>
+
+      <h2>保存在设备上的信息</h2>
+      <ul>
+        <li>家长设置：受管应用列表、每日观看上限、提醒规则、语音提醒开关、强制休息时长等。</li>
+        <li>家长密码：以加盐哈希保存，不保存明文。</li>
+        <li>孩子档案：昵称，以及按横屏、竖屏分别保存的基准统计量（人脸宽占比、头部角度、人脸中心位置及其离散度），不保存图像。</li>
+        <li>提醒记录：时间戳、事件类型、持续时长和触发时的前台应用包名；只含文字，保留最近 30 天，可随时清空。</li>
+      </ul>
+
+      <h2>权限用途</h2>
+      <ul>
+        <li>相机：前置摄像头检测视距与坐姿；状态栏会显示相机使用指示。</li>
+        <li>悬浮窗：在受管应用上方显示提醒遮罩、强制休息倒计时和时长锁。</li>
+        <li>使用情况访问：识别受管应用是否处于前台，用于开始或停止检测和计时。</li>
+        <li>通知：显示常驻守护通知和守护中断提示。</li>
+        <li>自启动与电池优化：系统设置中的建议项，用于降低守护服务被清理的概率。</li>
+      </ul>
+
+      <h2>不会做的事</h2>
+      <p>应用不申请网络权限，没有账号体系，没有云端同步，不接入广告或统计分析工具，也不向任何第三方提供数据。提醒记录只保存在本机，卸载应用后随之删除。</p>
+
+      <h2>家长可以做什么</h2>
+      <p>家长可以在应用内清空提醒记录、重置今日已观看时长与加时额度、删除孩子档案，或停止并卸载应用。</p>
+
+      <div class="legal__foot"><span>&copy; 2026 SitRight</span><a href="terms.html">使用条款</a></div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

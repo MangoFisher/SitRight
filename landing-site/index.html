@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-radius="soft" data-ground="sky" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SitRight：儿童平板视频守护应用</title>
+<meta name="description" content="SitRight 在 Android 平板和手机上守住孩子的观看时长、屏幕距离和坐姿。默认每天 20 分钟，画面只在本机分析，不申请网络权限。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SitRight：儿童平板视频守护应用">
+<meta property="og:description" content="守住观看时长、屏幕距离和坐姿。画面只在本机分析，不申请网络权限。">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/favicon.png" type="image/png">
+<meta name="theme-color" content="#f3f1ec">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f3f1ec; --p-surface: #e6e2d9; --p-ink: #1d2530; --p-muted: #5a6270;
+  --p-accent: #2c5877; --p-accent-ink: #ffffff; --p-action: #2c5877; --p-action-ink: #ffffff;
+  --p-inv-bg: #1d2530; --p-inv-surface: #29313b; --p-inv-ink: #f3f1ec; --p-inv-muted: #9a9d9f;
+  --p-inv-accent: #f3f1ec; --p-inv-accent-ink: #1d2530; --p-inv-action: #f3f1ec; --p-inv-action-ink: #1d2530;
+  --font-display: "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-text: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.015em;
+  --display-tracking-xl: -0.03em;
+}
+</style>
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/line-carries-colour/moment.js">
+<link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
+</head>
+<!-- type: software
+     deal: hero split (ui), nav-centre, footer-statement, close-word, rhythm space, buttons arrow, mark: client's mark
+     grounds: hero gradient-mesh (sky palette), features painterly-landscape, statement bg-mist, install bg-band, privacy ground-inverse
+     moments: line-carries-colour in #privacy, word-highlight in #statement -->
+<body>
+
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.6"/><path d="M3.2 13.4c.7-2.5 2.5-3.8 4.8-3.8s4.1 1.3 4.8 3.8"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.6" height="4.6" rx="1"/><rect x="8.9" y="2.5" width="4.6" height="4.6" rx="1"/><rect x="2.5" y="8.9" width="4.6" height="4.6" rx="1"/><rect x="8.9" y="8.9" width="4.6" height="4.6" rx="1"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2.5 4.5h4M9.5 4.5h4M2.5 8h7M12.5 8h1M2.5 11.5h2M7.5 11.5h6"/><circle cx="8" cy="4.5" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="6" cy="11.5" r="1.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><path d="M8 4.8V8l2.2 1.4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M5.5 4.2h8M5.5 8h8M5.5 11.8h8"/><circle cx="2.9" cy="4.2" r=".7" fill="currentColor" stroke="none"/><circle cx="2.9" cy="8" r=".7" fill="currentColor" stroke="none"/><circle cx="2.9" cy="11.8" r=".7" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.2" y="7" width="9.6" height="6.6" rx="1.6"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 2.2 13 4v3.8c0 2.8-2 4.9-5 6-3-1.1-5-3.2-5-6V4z"/><path d="m5.7 7.9 1.6 1.6 3-3.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.2 8.3 3 3 6.6-6.8"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.4"/><path d="m10.4 10.4 3.2 3.2"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 16 16"><path d="M2.5 5.4h2l.9-1.6h5.2l.9 1.6h2v7.2h-11z"/><circle cx="8" cy="9" r="2.3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 16 16"><path d="M4 11.4V7.6a4 4 0 0 1 8 0v3.8l1.1 1.2H2.9z"/><path d="M6.5 13.4a1.6 1.6 0 0 0 3 0"/></symbol>
+  <symbol id="i-window" viewBox="0 0 16 16"><rect x="2.4" y="2.8" width="11.2" height="10.4" rx="1.6"/><path d="M2.4 6.2h11.2"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 16 16"><rect x="2" y="5" width="10.6" height="6" rx="1.4"/><path d="M15 7v2"/><path d="M3.8 6.8h3.4v2.4H3.8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 16 16"><path d="M2.5 6.2h2.4L8 3.6v8.8L4.9 9.8H2.5z"/><path d="M10.4 5.8a3.2 3.2 0 0 1 0 4.4M12.2 4a5.6 5.6 0 0 1 0 8"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.8 8s2.3-4 6.2-4 6.2 4 6.2 4-2.3 4-6.2 4S1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.8"/></symbol>
+</svg>
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">跳到主要内容</a>
+    <a class="nav__logo" href="#top"><img src="media/sitright-mark.png" alt="" width="28" height="31">SitRight</a>
+    <nav class="nav__links" aria-label="主要导航">
+      <div class="nav__item"><a class="nav__link" href="#features">功能</a></div>
+      <div class="nav__item"><a class="nav__link" href="#privacy">隐私</a></div>
+      <div class="nav__item"><a class="nav__link" href="#baseline">基准</a></div>
+      <div class="nav__item"><a class="nav__link" href="#install">安装</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">问题</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#install">查看安装步骤</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="打开菜单">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 1 HERO: split, live home screen on the page's gradient-mesh frame -->
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text grid hero__grid">
+        <div class="hero__text span-5">
+          <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Android 10 及以上 · 不申请网络权限</p>
+          <h1 id="hero-h">儿童平板 <br>视频守护应用</h1>
+          <p class="hero__lead">在 平板 和 手机 上 守住 观看 时长、 屏幕 距离 和 坐姿。 默认 每天 20 分钟， 到点 全屏 锁定； 画面 只在 本机 分析。</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="#install">查看安装步骤<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="btn btn--secondary" href="#features">查看功能</a>
+          </div>
+        </div>
+        <div class="hero__media span-6 start-7" data-fx="gradient-mesh" data-fx-seed="8" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"speed":0.06,"calm":0.35,"calmX":0.2,"calmY":0.72}'>
+          <div class="hero__devwrap">
+            <div class="device ui ui-sr" role="img" aria-label="SitRight 首页：守护运行中，今天已观看 7 分钟，每日限额 20 分钟，已加时 5 分钟。">
+              <div class="device__screen">
+                <div class="sr-mini-status"><span>11:43</span><span><svg class="sr-i"><use href="#i-battery"/></svg></span></div>
+                <div class="sr-mini-brand"><img src="media/sitright-mark.png" alt="" width="28" height="31" loading="lazy"><b>SitRight</b></div>
+                <div class="sr-mini-card">
+                  <div class="sr-mini-statusline">守护运行中</div>
+                  <div class="sr-mini-stats">
+                    <div><b>7 分钟</b><span>已观看</span></div>
+                    <div><b>20 分钟</b><span>每日限额</span></div>
+                    <div><b class="is-blue">5 分钟</b><span>已加时</span></div>
+                  </div>
+                  <div class="sr-mini-bar"><i style="--v:28%"></i></div>
+                  <div class="sr-mini-ghost">停止守护（需家长密码）</div>
+                </div>
+                <div class="sr-mini-list">
+                  <div class="sr-mini-row"><span class="sr-mini-row__ic"><svg class="sr-i"><use href="#i-user"/></svg></span><div class="sr-mini-row__txt"><b>孩子坐姿档案与基准</b><small>Kid · 横屏✓</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+                  <div class="sr-mini-row"><span class="sr-mini-row__ic"><svg class="sr-i"><use href="#i-grid"/></svg></span><div class="sr-mini-row__txt"><b>受管应用</b><small>11 个</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+                  <div class="sr-mini-row"><span class="sr-mini-row__ic"><svg class="sr-i"><use href="#i-sliders"/></svg></span><div class="sr-mini-row__txt"><b>规则与提醒</b><small>提醒上限 3 次 · 强制休息 5 分钟</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+                  <div class="sr-mini-row"><span class="sr-mini-row__ic is-amber"><svg class="sr-i"><use href="#i-clock"/></svg></span><div class="sr-mini-row__txt"><b>时长限制</b><small>每日 20 分钟 · 已加时 5 分钟</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+                  <div class="sr-mini-row hero__mini-hide"><span class="sr-mini-row__ic"><svg class="sr-i"><use href="#i-list"/></svg></span><div class="sr-mini-row__txt"><b>提醒记录</b><small>只存文字，保留 30 天</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ly-float">
+            <div class="ly-float__row"><span class="ly-live">守护运行中</span><span>每日限额 20 分钟</span></div>
+            <div class="ly-float__title">今天已看 7 分钟，还可看 18 分钟</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 APP-FRAME: the product big, live home list beside the open 每日观看时长 screen -->
+  <section class="section" id="daily" aria-labelledby="daily-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5"><h2 id="daily-h">今天的额度，一屏看完</h2></div>
+        <div class="span-6 start-7">
+          <p class="t-lead">左边是首页的守护状态，右边是每日观看时长。已观看、每日上限、加时和剩余时间分开显示，修改立即生效。<a class="link" href="#features">查看四种提醒</a></p>
+        </div>
+      </div>
+      <div class="ui app app-frame fill" data-visual role="img" aria-label="SitRight 平板界面：左边是首页的守护状态和设置入口，右边是每日观看时长设置，显示已观看 7 分钟、每日上限 20 分钟、已加时 5 分钟、剩余 18 分钟。">
+        <div class="app__pane app__pane--list">
+          <div class="sr-homepane ui ui-sr">
+            <div class="sr-pane-top">
+              <div class="sr-pane-brand"><img src="media/sitright-mark.png" alt="" width="32" height="35" loading="lazy"><b>SitRight</b><span>首页</span></div>
+              <span class="sr-pill sr-pill--ok">守护运行中</span>
+            </div>
+            <div class="sr-home-stat">
+              <div class="sr-cardlabel">今日观看状态 <span class="sr-pill sr-pill--mint">Kid · 横屏</span></div>
+              <div class="sr-home-num"><b>7</b><span>分钟</span><em>/ 每日限额 20 分钟</em></div>
+              <div class="sr-home-bar"><i style="--v:28%"></i></div>
+              <div class="sr-home-meta"><span>已加时 5 分钟</span><span>还可看 18 分钟</span></div>
+            </div>
+            <div class="sr-navlist">
+              <div class="sr-nrow"><span class="sr-nic"><svg class="sr-i"><use href="#i-user"/></svg></span><div><b>孩子坐姿档案与基准</b><small>Kid · 横屏✓</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+              <div class="sr-nrow"><span class="sr-nic"><svg class="sr-i"><use href="#i-grid"/></svg></span><div><b>受管应用</b><small>11 个</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+              <div class="sr-nrow"><span class="sr-nic"><svg class="sr-i"><use href="#i-sliders"/></svg></span><div><b>规则与提醒</b><small>提醒上限 3 次 · 强制休息 5 分钟</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+              <div class="sr-nrow is-sel"><span class="sr-nic is-blue"><svg class="sr-i"><use href="#i-clock"/></svg></span><div><b>时长限制</b><small>每日 20 分钟 · 已加时 5 分钟</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+              <div class="sr-nrow"><span class="sr-nic"><svg class="sr-i"><use href="#i-list"/></svg></span><div><b>提醒记录</b><small>只存文字，保留 30 天</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+            </div>
+            <div class="sr-pane-foot"><svg class="sr-i"><use href="#i-shield"/></svg>不申请网络权限 · 画面只在本机分析</div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="sr-detailpane ui ui-sr">
+            <div class="sr-pane-top">
+              <div class="sr-pane-title"><span class="sr-back"><svg class="sr-i"><use href="#i-chev"/></svg></span><b>每日观看时长</b></div>
+              <span class="sr-saved">修改即时生效</span>
+            </div>
+            <div class="sr-dcard">
+              <div class="sr-cardlabel">今日状态</div>
+              <div class="sr-dstats">
+                <div><b>7 分钟</b><span>已观看</span></div>
+                <div><b>20 分钟</b><span>每日上限</span></div>
+                <div><b class="is-blue">5 分钟</b><span>已加时</span></div>
+                <div><b class="is-green">18 分钟</b><span>剩余</span></div>
+              </div>
+            </div>
+            <div class="sr-dcard">
+              <div class="sr-cardlabel">限额设置</div>
+              <div class="sr-drow">
+                <div><b>每日上限</b><small>累计观看达到上限后常驻遮罩，需家长密码解锁</small></div>
+                <div class="sr-stepper"><i>−</i><b>20</b><span>分钟</span><i>+</i></div>
+              </div>
+              <div class="sr-drow">
+                <div><b>到期前提示</b><small>剩余 1 分钟时顶部横幅提示并语音播报</small></div>
+                <div class="sr-toggle"><i></i></div>
+              </div>
+            </div>
+            <div class="sr-dcard">
+              <div class="sr-cardlabel">今日操作</div>
+              <div class="sr-warnbtn">重置今日已观看时长</div>
+              <p class="sr-dnote">清零今日已观看时长与加时额度，不影响提醒次数与记录。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 FEATURES 2x2: four overlays on the painterly-landscape card grounds -->
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head"><h2 id="features-h">看视频时的四种提醒</h2></div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>到点锁住受管应用</h3>
+            <p>每日额度用完，不透明遮罩挡住受管应用，只能由家长输入 6 位密码加时或解锁。</p>
+            <div class="panel" data-fx="painterly-landscape" data-fx-seed="12" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"blur":1,"brush":0.35,"slope":0,"hillY":0.3,"horizon":0.62,"drift":0,"grain":0.02}'>
+              <div class="stage stage--fade-b">
+                <div class="at-rise fit" style="--fit-max:400px;--ax:max(24px,50% - 200px);--ay:40px;--ay-sm:16px">
+                  <div class="sr-lock ui ui-sr">
+                    <div class="sr-lock__time"><span>17:42</span><svg class="sr-i"><use href="#i-battery"/></svg></div>
+                    <div class="sr-lock__body">
+                      <b>今天的观看时间已用完</b>
+                      <span>请找家长输入密码解锁</span>
+                      <i class="sr-lock__btn">家长解锁</i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>离屏幕太近就提醒</h3>
+            <p>估算距离低于 40 cm 并持续 3 秒，半透明遮罩出现并语音提醒；坐远后自动消失。</p>
+            <div class="panel" data-fx="painterly-landscape" data-fx-seed="27" data-fx-palette='{"bg":"#d9ccb7","surface":"#e9e0d2","ink":"#2a2622","accent":"#a8794a"}' data-fx-params='{"blur":1,"brush":0.35,"slope":2,"hillY":0.28,"horizon":0.6,"drift":0,"grain":0.02}'>
+              <div class="stage stage--fade-b">
+                <div class="at-rise fit" style="--fit-max:400px;--ax:max(24px,50% - 200px);--ay:40px;--ay-sm:16px">
+                  <div class="sr-soft ui ui-sr">
+                    <div class="sr-soft__top"><span>视频播放中</span><span>12:08</span></div>
+                    <div class="sr-soft__scene sr-soft__scene--near">
+                      <span class="sr-soft__sun"></span><span class="sr-soft__hill"></span>
+                      <div class="sr-soft__overlay">
+                        <b>离屏幕远一点哦</b>
+                        <span>坐好后遮罩会自动消失</span>
+                        <small><svg class="sr-i"><use href="#i-volume"/></svg>估算距离 34 cm · 持续 3 秒</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>坐姿偏了说一声</h3>
+          <p>相对孩子的基准，歪头超过 15°、低头超过 20°，或头部下移、侧移超过基准，持续 3 秒才计一次。</p>
+          <div class="panel" data-fx="painterly-landscape" data-fx-seed="41" data-fx-palette='{"bg":"#cdd6c6","surface":"#dce3d6","ink":"#262d24","accent":"#6c8e63"}' data-fx-params='{"blur":1,"brush":0.35,"slope":-2,"hillY":0.3,"horizon":0.63,"drift":0,"grain":0.02}'>
+            <div class="stage stage--fade-b">
+              <div class="at-rise fit" style="--fit-max:400px;--ax:max(24px,50% - 200px);--ay:40px;--ay-sm:16px">
+                <div class="sr-soft ui ui-sr">
+                  <div class="sr-soft__top"><span>视频播放中</span><span>16:24</span></div>
+                  <div class="sr-soft__scene sr-soft__scene--posture">
+                    <span class="sr-soft__sun"></span><span class="sr-soft__hill"></span>
+                    <div class="sr-soft__overlay">
+                      <b>坐直一点哦</b>
+                      <span>坐好后遮罩会自动消失</span>
+                      <small><svg class="sr-i"><use href="#i-volume"/></svg>头部偏低 22° · 持续 3 秒</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>提醒满额强制休息</h3>
+          <p>默认提醒 3 次后进入 5 分钟休息倒计时，期间不计观看时长，结束后自动解除。</p>
+          <div class="panel" data-fx="painterly-landscape" data-fx-seed="33" data-fx-palette='{"bg":"#a3b0b6","surface":"#c3ccd0","ink":"#1c2830","accent":"#c49a6c"}' data-fx-params='{"blur":1,"brush":0.35,"slope":0,"hillY":0.3,"horizon":0.62,"drift":0,"grain":0.02}'>
+            <div class="stage stage--fade-b">
+              <div class="at-rise fit" style="--fit-max:400px;--ax:max(24px,50% - 200px);--ay:40px;--ay-sm:16px">
+                <div class="sr-rest ui ui-sr">
+                  <div class="sr-rest__time"><span>16:31</span><svg class="sr-i"><use href="#i-battery"/></svg></div>
+                  <div class="sr-rest__body">
+                    <b>休息一下</b>
+                    <span>眼睛看看远处，放松一下</span>
+                    <strong>04:50</strong>
+                    <small>休息期间暂停观看计时</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 PRIVACY: dark ground, line-carries-colour moment, live on-device analysis card -->
+  <section class="section ground-inverse" id="privacy" data-moment="line-carries-colour" data-moment-opts='{"from":"base"}' aria-labelledby="privacy-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <h2 id="privacy-h">画面不出这台平板</h2>
+          <p class="t-lead sr-privlead">前摄画面只在内存里分析头部位置和距离，不写入存储，也不上传。SitRight 没有申请网络权限。</p>
+        </div>
+        <div class="span-6 start-7">
+          <div class="sr-analyze ui ui-sr" role="img" aria-label="本机分析示意：前摄画面以 2 到 5 fps 在本机提取头部位置和角度，估算距离 46 cm、歪头 2°、低头 4°，画面不写存储、不上传。">
+            <div class="sr-an__top"><b>本机分析</b><span class="sr-pill sr-pill--ok">不上传</span></div>
+            <div class="sr-an__grid">
+              <div class="sr-an__cam">
+                <i class="sr-corner sr-corner--tl"></i><i class="sr-corner sr-corner--tr"></i><i class="sr-corner sr-corner--bl"></i><i class="sr-corner sr-corner--br"></i>
+                <span class="sr-an__face"></span>
+                <span class="sr-an__tag">前摄 · 2–5 fps</span>
+                <span class="sr-an__ok"><svg class="sr-i"><use href="#i-shield"/></svg>画面不写存储</span>
+              </div>
+              <div class="sr-an__metrics">
+                <div><span>估算距离</span><b>46 cm</b><em class="ok">正常</em></div>
+                <div><span>头部歪斜</span><b>2°</b><em class="ok">正常</em></div>
+                <div><span>低头角度</span><b>4°</b><em class="ok">正常</em></div>
+                <div><span>分析帧率</span><b>2–5 fps</b><em>本机</em></div>
+              </div>
+            </div>
+            <div class="sr-an__flow">
+              <span>前摄画面</span><i>→</i><span>本机模型</span><i>→</i><span>距离与头姿</span><i>→</i><span>遮罩 / 语音</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid sr-privfacts">
+        <div class="span-4"><b>不申请</b><span>网络权限；没有账号，也没有云端同步。</span></div>
+        <div class="span-4"><b>2–5 fps</b><span>前摄分析帧率，仅受管应用在前台时开启。</span></div>
+        <div class="span-4"><b>30 天</b><span>只保留文字提醒记录，可随时清空。</span></div>
+      </div>
+      <div class="sr-privmore" aria-hidden="true">
+        <div><span>相机</span><b>仅受管应用在前台时开启</b></div>
+        <div><span>网络</span><b>不申请权限</b></div>
+        <div><span>账号</span><b>不需要，也没有云端</b></div>
+        <div><span>记录</span><b>纯文字，保留 30 天</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 BASELINE: split text left, live enrollment card in the split frame -->
+  <section class="section g2m" id="baseline" aria-labelledby="baseline-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5 stack-5">
+        <div class="section-head">
+          <h2 id="baseline-h">每个孩子一份坐姿基准</h2>
+          <p>让孩子自然坐在平时看视频的位置，保持 10 秒，SitRight 会记下人脸大小、头部角度和位置。之后横屏、竖屏各按自己的基准判断。</p>
+        </div>
+        <ul class="rows">
+          <li><span class="rows__name">录入距离</span><span class="rows__value">45–60 cm，建议 50 cm</span></li>
+          <li><span class="rows__name">保持时间</span><span class="rows__value">10 秒，失配超过 1.2 秒重来</span></li>
+          <li><span class="rows__name">检测范围</span><span class="rows__value">只看头部姿态，不测肩膀、躯干和驼背</span></li>
+          <li><span class="rows__name">未录入时</span><span class="rows__value">儿童默认基准，只判视近、歪头、低头</span></li>
+        </ul>
+        <p><a class="link" href="#rules">查看规则与提醒</a></p>
+      </div>
+      <div class="frame frame--split span-6 start-7">
+        <div class="stage">
+          <div class="at-rise fit" style="--fit-max:424px;--ax:max(24px,50% - 212px);--ay:40px;--ay-sm:16px">
+            <div class="sr-enroll ui ui-sr" role="img" aria-label="坐姿基准录入界面：Kid 横屏基准已保存，填入人脸宽占比 15.0%、头部歪斜 +1.4°、低头角度 −4.1°、中心位置 49% 和 61%。">
+              <div class="sr-enroll__head"><b>孩子坐姿档案与基准</b><span class="sr-pill sr-pill--mint">Kid · 横屏已保存</span></div>
+              <div class="sr-enroll__cam">
+                <div class="sr-enroll__camtop"><span>前摄预览</span><span>引导框跟随人脸</span></div>
+                <i class="sr-corner sr-corner--tl"></i><i class="sr-corner sr-corner--tr"></i><i class="sr-corner sr-corner--bl"></i><i class="sr-corner sr-corner--br"></i>
+                <span class="sr-enroll__face"></span>
+                <div class="sr-enroll__ring"><b>10</b><small>秒保持</small></div>
+                <div class="sr-enroll__camfoot"><span>单人脸</span><span>45–60 cm</span><span>横屏</span></div>
+              </div>
+              <div class="sr-enroll__metrics">
+                <div><small>人脸宽占比</small><b>15.0%</b></div>
+                <div><small>头部歪斜</small><b>+1.4°</b></div>
+                <div><small>低头角度</small><b>−4.1°</b></div>
+                <div><small>中心位置</small><b>49% · 61%</b></div>
+              </div>
+              <div class="sr-enroll__foot"><span>横屏 · 已保存</span><span>竖屏 · 未录入</span><i>重新录入</i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 STATEMENT: word-highlight moment on bg-mist -->
+  <section class="section statement bg-mist" id="statement" data-moment="word-highlight" aria-label="SitRight 的提醒方式" style="--g-screen: 100lvh">
+    <div class="wrap">
+      <p class="statement__markwrap"><img class="statement__mark" src="media/sitright-mark.png" alt="" width="52" height="57" loading="lazy"><span class="sr-only">SitRight</span></p>
+      <p class="t-label">提醒的分寸</p>
+      <p class="mo-wh__text">孩子坐远一点、把头摆正，遮罩就<strong>自己消失</strong>。SitRight 不没收平板，也不替家长喊话；它只在该提醒的那一刻出声。</p>
+    </div>
+  </section>
+
+  <!-- 7 RULES: tabs-tour, five parent settings shown live in one fixed frame -->
+  <section class="section" id="rules" aria-labelledby="rules-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5">
+        <div class="section-head">
+          <h2 id="rules-h">家长定下的规则</h2>
+          <p>只守你选的应用，每次进入设置，都要重新输入 6 位家长密码。</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="家长设置">
+          <button class="tab" role="tab" id="tab-apps" aria-selected="true" aria-controls="panel-apps screen-apps">选受管应用</button>
+          <button class="tab" role="tab" id="tab-limit" aria-selected="false" aria-controls="panel-limit screen-limit" tabindex="-1">定每日额度</button>
+          <button class="tab" role="tab" id="tab-rules" aria-selected="false" aria-controls="panel-rules screen-rules" tabindex="-1">调提醒规则</button>
+          <button class="tab" role="tab" id="tab-records" aria-selected="false" aria-controls="panel-records screen-records" tabindex="-1">看文字记录</button>
+          <button class="tab" role="tab" id="tab-profiles" aria-selected="false" aria-controls="panel-profiles screen-profiles" tabindex="-1">管孩子档案</button>
+        </div>
+        <div class="sr-tabpanels">
+          <div class="sr-tabpanel" role="tabpanel" id="panel-apps" aria-labelledby="tab-apps">
+            <p>勾选孩子常看的视频 App 和浏览器。只有这些应用在前台时，SitRight 才计时、检测和遮挡，其他应用不受影响。</p>
+            <a class="link" href="#features">查看四种提醒</a>
+          </div>
+          <div class="sr-tabpanel" role="tabpanel" id="panel-limit" aria-labelledby="tab-limit" hidden>
+            <p>每日上限默认 20 分钟，可在 1 到 240 分钟之间调整。剩余 1 分钟时顶部横幅和语音会提示，用完由家长输入密码加时。</p>
+            <a class="link" href="#daily">查看首页额度</a>
+          </div>
+          <div class="sr-tabpanel" role="tabpanel" id="panel-rules" aria-labelledby="tab-rules" hidden>
+            <p>语音提醒可以单独关闭。连续确认、提醒冷却、恢复判定、提醒上限和强制休息时长都能调整，改完立即保存。</p>
+            <a class="link" href="#baseline">查看坐姿基准</a>
+          </div>
+          <div class="sr-tabpanel" role="tabpanel" id="panel-records" aria-labelledby="tab-records" hidden>
+            <p>每条记录只有时间、类型、持续时长和前台应用包名，不保存任何画面。记录保留最近 30 天，可以一键清空。</p>
+            <a class="link" href="#privacy">查看本机隐私</a>
+          </div>
+          <div class="sr-tabpanel" role="tabpanel" id="panel-profiles" aria-labelledby="tab-profiles" hidden>
+            <p>每个孩子一份档案，横屏和竖屏基准分开保存。新建、切换或删除档案，都要先输入家长密码。</p>
+            <a class="link" href="#baseline">查看坐姿基准</a>
+          </div>
+        </div>
+      </div>
+      <div class="frame frame--split span-6 start-7">
+        <div class="stage stage--fade-br">
+          <div class="at-rise fit" style="--fit-max:468px;--ax:max(24px,50% - 234px);--ay:44px;--ay-sm:16px">
+
+            <div class="sr-tabcard ui ui-sr" id="screen-apps" role="img" aria-label="受管应用设置界面：已勾选哔哩哔哩、微信、YouTube 和 Chrome。">
+              <div class="sr-tabcard__head"><b>受管应用</b><span>已选 4 个</span></div>
+              <div class="sr-chiprow">
+                <span class="sr-chip"><img src="assets/icons/bilibili.svg" alt="" width="25" height="22" loading="lazy">哔哩哔哩<i>×</i></span>
+                <span class="sr-chip"><img src="assets/icons/wechat.svg" alt="" width="24" height="22" loading="lazy">微信<i>×</i></span>
+                <span class="sr-chip"><img src="assets/icons/youtube.svg" alt="" width="40" height="28" loading="lazy">YouTube<i>×</i></span>
+                <span class="sr-chip"><img src="assets/icons/chrome.svg" alt="" width="40" height="40" loading="lazy">Chrome<i>×</i></span>
+              </div>
+              <div class="sr-search"><svg class="sr-i"><use href="#i-search"/></svg>搜索应用名称或包名</div>
+              <div class="sr-applist">
+                <div class="sr-approw is-on"><span class="sr-appicon"><img src="assets/icons/bilibili.svg" alt="" width="25" height="22" loading="lazy"></span><div><b>哔哩哔哩</b><small>tv.danmaku.bilibilihd</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                <div class="sr-approw is-on"><span class="sr-appicon"><img src="assets/icons/wechat.svg" alt="" width="24" height="22" loading="lazy"></span><div><b>微信</b><small>com.tencent.mm</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                <div class="sr-approw is-on"><span class="sr-appicon"><img src="assets/icons/youtube.svg" alt="" width="40" height="28" loading="lazy"></span><div><b>YouTube</b><small>com.google.android.youtube</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                <div class="sr-approw is-on"><span class="sr-appicon"><img src="assets/icons/chrome.svg" alt="" width="40" height="40" loading="lazy"></span><div><b>Chrome</b><small>com.android.chrome</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                <div class="sr-approw"><span class="sr-appicon sr-appicon--letter">云</span><div><b>云空间</b><small>com.huawei.hidisk</small></div><i class="sr-check"></i></div>
+              </div>
+            </div>
+
+            <div class="sr-tabcard ui ui-sr" id="screen-limit" role="img" aria-label="每日观看时长设置界面：每日上限 20 分钟，剩余 1 分钟时提示并语音播报。" hidden>
+              <div class="sr-tabcard__head"><b>每日观看时长</b><span>修改即时生效</span></div>
+              <div class="sr-limitstats">
+                <div><span>已观看</span><b>7 分钟</b></div>
+                <div><span>每日上限</span><b>20 分钟</b></div>
+                <div><span>已加时</span><b class="is-blue">5 分钟</b></div>
+                <div><span>剩余</span><b class="is-green">18 分钟</b></div>
+              </div>
+              <div class="sr-tabrow"><div><b>每日上限</b><small>1–240 分钟；5 分钟以内可按 1 分钟微调</small></div><div class="sr-stepper"><i>−</i><b>20</b><span>分钟</span><i>+</i></div></div>
+              <div class="sr-tabrow"><div><b>到期前提示</b><small>剩余 1 分钟时顶部横幅与语音提醒</small></div><div class="sr-toggle"><i></i></div></div>
+              <div class="sr-warnbtn">重置今日已观看时长</div>
+              <p class="sr-dnote">清零今日已观看时长与加时额度，不影响提醒次数与记录。</p>
+            </div>
+
+            <div class="sr-tabcard ui ui-sr" id="screen-rules" role="img" aria-label="规则与提醒界面：语音提醒开启，连续确认 3 秒，提醒冷却 10 秒，提醒上限 3 次，强制休息 5 分钟。" hidden>
+              <div class="sr-tabcard__head"><b>规则与提醒</b><span>修改即时生效</span></div>
+              <div class="sr-tabrow"><div><b>语音提醒</b><small>违规、强制休息、时长锁与到期前播报</small></div><div class="sr-toggle"><i></i></div></div>
+              <div class="sr-tabrow"><div><b>连续确认时长</b><small>违规需持续这么久才计一次</small></div><div class="sr-stepper"><i>−</i><b>3</b><span>秒</span><i>+</i></div></div>
+              <div class="sr-tabrow"><div><b>提醒冷却时间</b><small>一次提醒后多久内不重复计数</small></div><div class="sr-stepper"><i>−</i><b>10</b><span>秒</span><i>+</i></div></div>
+              <div class="sr-tabrow"><div><b>提醒次数上限</b><small>达到后进入强制休息</small></div><div class="sr-stepper"><i>−</i><b>3</b><span>次</span><i>+</i></div></div>
+              <div class="sr-tabrow"><div><b>强制休息时长</b><small>倒计时结束后自动解除</small></div><div class="sr-stepper"><i>−</i><b>5</b><span>分钟</span><i>+</i></div></div>
+            </div>
+
+            <div class="sr-tabcard ui ui-sr" id="screen-records" role="img" aria-label="提醒记录界面：纯文字时间线，包含时长锁、强制休息、视距过近、歪头和离开画面。" hidden>
+              <div class="sr-tabcard__head"><b>提醒记录</b><span>今天 · 只存文字</span></div>
+              <div class="sr-reclist">
+                <div class="sr-rec"><time>20:42</time><span class="sr-recdot sr-recdot--amber"></span><div><b>时长锁</b><small>今日额度 20 分钟用完，等待家长解锁</small></div></div>
+                <div class="sr-rec"><time>20:40</time><span class="sr-recdot sr-recdot--blue"></span><div><b>强制休息</b><small>5 分钟 · 已完成</small></div></div>
+                <div class="sr-rec"><time>20:32</time><span class="sr-recdot sr-recdot--mint"></span><div><b>视距过近</b><small>估算 34 cm · 持续 3 秒</small></div></div>
+                <div class="sr-rec"><time>20:31</time><span class="sr-recdot sr-recdot--mint"></span><div><b>歪头</b><small>偏 18° · 持续 3 秒 · 抖音</small></div></div>
+                <div class="sr-rec"><time>20:18</time><span class="sr-recdot"></span><div><b>离开画面</b><small>连续 30 秒未检测到人脸</small></div></div>
+              </div>
+            </div>
+
+            <div class="sr-tabcard ui ui-sr" id="screen-profiles" role="img" aria-label="孩子坐姿档案界面：Kid 横屏已录入，妹妹竖屏已录入；切换当前档案需要家长密码。" hidden>
+              <div class="sr-tabcard__head"><b>孩子坐姿档案与基准</b><span>2 个档案</span></div>
+              <div class="sr-proflist">
+                <div class="sr-prof is-on"><span class="sr-avatar">K</span><div><b>Kid <em>当前</em></b><small>横屏 ✓ · 视距 40 cm / 歪头 15° / 低头 20°</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                <div class="sr-prof"><span class="sr-avatar">妹</span><div><b>妹妹</b><small>竖屏 ✓ · 横屏未录入</small></div><i class="sr-check"></i></div>
+              </div>
+              <div class="sr-profnote"><svg class="sr-i"><use href="#i-lock"/></svg>切换当前档案、新建或删除档案，都需要家长密码。</div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 INSTALL: steps, three cards with live setup screens -->
+  <section class="section" id="install" aria-labelledby="install-h" style="--hm: 2">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="install-h">三步开启守护</h2>
+        <p>安装包通过 APK 侧载，当前版本面向自用。需要 Android 10 及以上；HarmonyOS 4 及以下可安装，HarmonyOS NEXT 无法安装 APK。</p>
+      </div>
+      <div class="grid">
+        <article class="card card--row span-4">
+          <span class="step-num">1</span>
+          <h3>设密码，完成授权</h3>
+          <p>首次打开先设 6 位家长密码，再在权限检查里授权相机、悬浮窗、使用情况访问和通知。</p>
+          <div class="panel">
+            <div class="stage stage--fade-b">
+              <div class="at-rise fit" style="--fit-max:330px;--ax:max(16px,50% - 165px);--ay:36px;--ay-sm:16px">
+                <div class="sr-perm ui ui-sr">
+                  <div class="sr-perm__head"><b>权限检查</b><span class="sr-pill sr-pill--ok">已全部完成</span></div>
+                  <div class="sr-perm__row"><i><svg class="sr-i"><use href="#i-check"/></svg></i><div><b>相机</b><small>前置摄像头检测视距与坐姿</small></div></div>
+                  <div class="sr-perm__row"><i><svg class="sr-i"><use href="#i-check"/></svg></i><div><b>悬浮窗</b><small>显示提醒遮罩与时长锁</small></div></div>
+                  <div class="sr-perm__row"><i><svg class="sr-i"><use href="#i-check"/></svg></i><div><b>使用情况访问</b><small>识别受管应用是否在前台</small></div></div>
+                  <div class="sr-perm__row"><i><svg class="sr-i"><use href="#i-check"/></svg></i><div><b>通知</b><small>常驻守护通知</small></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row span-4">
+          <span class="step-num">2</span>
+          <h3>选应用，录基准</h3>
+          <p>勾选孩子常看的视频 App 和浏览器；新建孩子档案，横屏、竖屏各录入一次，每次保持 10 秒。</p>
+          <div class="panel">
+            <div class="stage stage--fade-b">
+              <div class="at-rise fit" style="--fit-max:330px;--ax:max(16px,50% - 165px);--ay:36px;--ay-sm:16px">
+                <div class="sr-pick ui ui-sr">
+                  <div class="sr-perm__head"><b>受管应用</b><span>已选 3 个</span></div>
+                  <div class="sr-applist">
+                    <div class="sr-approw is-on"><span class="sr-appicon"><img src="assets/icons/bilibili.svg" alt="" width="25" height="22" loading="lazy"></span><div><b>哔哩哔哩</b><small>tv.danmaku.bilibilihd</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                    <div class="sr-approw is-on"><span class="sr-appicon"><img src="assets/icons/chrome.svg" alt="" width="40" height="40" loading="lazy"></span><div><b>Chrome</b><small>com.android.chrome</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                    <div class="sr-approw"><span class="sr-appicon sr-appicon--letter">云</span><div><b>云空间</b><small>com.huawei.hidisk</small></div><i class="sr-check"></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row span-4">
+          <span class="step-num">3</span>
+          <h3>开启守护</h3>
+          <p>回到首页点击开启守护。通知栏会出现常驻通知，受管应用在前台时状态栏显示相机使用指示。</p>
+          <div class="panel">
+            <div class="stage stage--fade-b">
+              <div class="at-rise fit" style="--fit-max:330px;--ax:max(16px,50% - 165px);--ay:36px;--ay-sm:16px">
+                <div class="sr-on ui ui-sr">
+                  <div class="sr-perm__head"><span class="sr-on__brand"><img src="media/sitright-mark.png" alt="" width="18" height="20" loading="lazy"><b>SitRight</b></span><span class="sr-pill sr-pill--ok">守护运行中</span></div>
+                  <div class="sr-on__stats"><div><b>7 分钟</b><span>已观看</span></div><div><b>20 分钟</b><span>每日限额</span></div><div><b class="is-blue">5 分钟</b><span>已加时</span></div></div>
+                  <div class="sr-home-bar"><i style="--v:28%"></i></div>
+                  <div class="sr-on__note"><i></i>常驻通知已开启 · 相机仅在前台启用</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="sr-req">
+        <h3>安装前确认</h3>
+        <div class="sr-req__rows">
+          <div><span>系统版本</span><b>Android 10 及以上，可安装 APK 的手机或平板</b></div>
+          <div><span>安装方式</span><b>APK 侧载；当前版本面向自用，未上架应用商店</b></div>
+          <div><span>需要授权</span><b>相机、悬浮窗、使用情况访问、通知</b></div>
+          <div><span>不能安装</span><b>HarmonyOS NEXT 无法安装 APK</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 FAQ: every answer open -->
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5 faq__aside">
+        <div class="section-head">
+          <h2 id="faq-h">常见问题</h2>
+          <p>关于设备、隐私和守护中断。</p>
+        </div>
+        <p class="faq__mark"><img src="media/sitright-mark.png" alt="" width="56" height="61" loading="lazy"></p>
+      </div>
+      <div class="span-6 start-7 faq">
+        <div class="faq__item">
+          <h3>会保存孩子的照片或视频吗？</h3>
+          <p>不会。前摄画面只在内存里分析人脸大小、头部角度和位置，随后丢弃。应用不申请网络权限，记录里只有文字。</p>
+        </div>
+        <div class="faq__item">
+          <h3>为什么盖不住通知栏和系统设置？</h3>
+          <p>SitRight 用应用悬浮窗遮挡受管应用，不申请无障碍或设备所有者权限。系统状态栏和下拉通知栏盖不住，第一版也没有拦截从通知栏进入设置。</p>
+        </div>
+        <div class="faq__item">
+          <h3>守护服务被系统清理了怎么办？</h3>
+          <p>被强杀期间无法计时和检测，首页会显示「守护已中断」。重新打开 SitRight 点击开启守护即可继续，已观看时长和加时额度不会清零。</p>
+        </div>
+        <div class="faq__item">
+          <h3>每天能看多久，怎么加时？</h3>
+          <p>默认每天 20 分钟，可在 1–240 分钟之间调整，第一版按受管应用在前台的时间计时。用完后由家长输入密码加时或解除今日限制，次日 00:00 重置。</p>
+        </div>
+        <div class="faq__item faq__item--wide">
+          <h3>SitRight 收费吗？</h3>
+          <p>当前版本面向自用，通过 APK 侧载，尚未上架应用商店，也没有账号、订阅或应用内购买。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 10 FOOTER.CLOSING: close-word + footer-statement on the lit sky ground -->
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div>
+          <h2 id="close-h">今晚就开始第一次守护</h2>
+          <p class="t-lead">Android 10 及以上，APK 安装。</p>
+        </div>
+        <a class="btn btn--primary" href="#install">查看安装步骤<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">SitRight</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><img src="media/sitright-mark.png" alt="" width="32" height="35" loading="lazy">SitRight</a>
+          <p class="footer__lede">儿童平板视频守护应用</p>
+        </div>
+        <div class="span-2 footer__col"><h3>功能</h3><ul><li><a href="#features">四种提醒</a></li><li><a href="#daily">每日观看时长</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>本机</h3><ul><li><a href="#privacy">画面不出平板</a></li><li><a href="#baseline">坐姿基准</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>规则</h3><ul><li><a href="#rules">家长规则</a></li><li><a href="#faq">常见问题</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>安装</h3><ul><li><a href="#install">查看安装步骤</a></li><li><a href="privacy.html">隐私政策</a></li><li><a href="terms.html">使用条款</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 SitRight</span>
+        <div class="socials"></div>
+        <span class="trademark">文中应用名称与图标归其各自所有者所有。</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>
