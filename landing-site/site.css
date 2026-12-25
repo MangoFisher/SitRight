@@ -313,6 +313,9 @@
 
 /* ------------------------------------------------------------------ INSTALL steps (§8) */
 #install .section-head { max-width: 900px; }
+#install .section-head--split { max-width: none; align-items: end; justify-content: flex-start; }
+.install-dl { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s-2); flex: none; }
+.install-dl__meta { font-size: var(--t-small); color: var(--muted); }
 #install .step-num { margin-bottom: var(--s-4); }
 #install .panel { --p-h: 292px; }
 #install .card > p { min-height: 0; }
@@ -401,6 +404,9 @@
   .sr-limitstats > div:nth-child(3) { border-left: 0; }
   #install .panel { --p-h: 196px; }
   .step-num { margin-bottom: var(--s-3); }
+  .install-dl { width: 100%; align-items: stretch; }
+  .install-dl .btn { width: 100%; }
+  .install-dl__meta { text-align: center; }
 }
 
 /* small additions after the first review */
@@ -685,4 +691,17 @@ main > section.g2#features { height: auto; min-height: 0; }
 }
 @media (min-width: 720px) and (max-width: 1023px) {
   #install .panel { --p-h: 300px; }
+}
+
+/* 下载入口加入后，手机端四步卡片收紧，避免安装区超过两屏 */
+@media (max-width: 639px) {
+  #install .section-head { margin-bottom: var(--s-5); }
+  #install .section-head--split { gap: var(--s-3); }
+  #install .section-head p { font-size: 15px; line-height: 1.5; }
+  #install .grid { row-gap: var(--s-3); }
+  #install .card { --c-pad: 14px; }
+  #install .step-num { margin-bottom: var(--s-2); }
+  #install .card > p { margin-top: 6px; font-size: 15px; line-height: 21px; }
+  #install .card > .panel { margin-top: 16px; }
+  #install .panel { --p-h: 165px; }
 }

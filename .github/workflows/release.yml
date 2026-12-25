@@ -1,0 +1,67 @@
+name: Build and release APK
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      - name: Build release APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          VERSION_NAME="0.1.0"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VERSION_NAME="${GITHUB_REF_NAME#v}"
+          fi
+
+          if [[ -n "${ANDROID_KEYSTORE_BASE64}" ]]; then
+            printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/release.keystore"
+            export SITRIGHT_KEYSTORE_PATH="${RUNNER_TEMP}/release.keystore"
+            export SITRIGHT_KEYSTORE_PASSWORD="${ANDROID_KEYSTORE_PASSWORD}"
+            export SITRIGHT_KEY_ALIAS="${ANDROID_KEY_ALIAS}"
+            export SITRIGHT_KEY_PASSWORD="${ANDROID_KEY_PASSWORD}"
+          else
+            echo "::warning::Release signing secrets are not configured; the APK uses the debug keystore and will not upgrade over builds signed with another key."
+          fi
+
+          ./gradlew :app:assembleRelease --no-daemon \
+            -PappVersionName="${VERSION_NAME}" \
+            -PappVersionCode="${{ github.run_number }}"
+
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/SitRight.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SitRight-apk
+          path: dist/SitRight.apk
+          if-no-files-found: error
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/SitRight.apk \
+            --title "SitRight ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --verify-tag

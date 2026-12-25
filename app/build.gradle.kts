@@ -3,6 +3,18 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// 发布签名从环境变量读取；未配置时（例如本地或未加 secrets 的 CI）退回 debug 签名，
+// 确保 assembleRelease 仍能产出可安装的 APK。
+val keystorePath = System.getenv("SITRIGHT_KEYSTORE_PATH")
+val keystorePassword = System.getenv("SITRIGHT_KEYSTORE_PASSWORD")
+val keyAliasEnv = System.getenv("SITRIGHT_KEY_ALIAS")
+val keyPassword = System.getenv("SITRIGHT_KEY_PASSWORD")
+val hasReleaseKeystore = listOf(keystorePath, keystorePassword, keyAliasEnv, keyPassword)
+    .all { !it.isNullOrBlank() }
+
+val appVersionName = providers.gradleProperty("appVersionName").orElse("0.1.0")
+val appVersionCode = providers.gradleProperty("appVersionCode").orElse("1")
+
 android {
     namespace = "com.sitright.app"
     compileSdk = 37
@@ -12,12 +24,29 @@ android {
         applicationId = "com.sitright.app"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode.get().toInt()
+        versionName = appVersionName.get()
+    }
+
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = file(keystorePath!!)
+                storePassword = keystorePassword
+                keyAlias = keyAliasEnv
+                keyPassword = keyPassword
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                logger.warn("SITRIGHT_KEYSTORE_* is not configured; release APK falls back to the debug keystore.")
+                signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

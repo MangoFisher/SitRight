@@ -21,10 +21,12 @@ python3 -m http.server 8080
 - `media/` — 客户提供的 SitRight 标志、favicon；`media/fonts/` 是按页面用字裁剪的 Noto Sans SC（可变字重）与 Noto Serif SC（500）子集字体，离线自托管
 - `share.jpg` — 社交分享封面（由首页首屏截图生成）
 - `assets/` — 设计工具包中站点实际加载的运行时文件（system / cards / motion / layout / moments / effects / icons，共 24 个），另保留图标来源记录 `icons-credits.json`
+- `download.js` — 从 GitHub Releases API 获取最新 `SitRight.apk` 的下载地址、版本号与文件大小；请求失败时保留 HTML 中的静态链接与文案
 
 ## 修改提示
 
-- 文案、价格、联系方式都直接写在 `index.html` 中；目前没有价格、下载地址或联系邮箱，因此没有虚构这些内容。
-- 主行动按钮「查看安装步骤」在导航、首屏、页尾与手机端保持一致，指向 `#install`。
+- 文案、价格、联系方式都直接写在 `index.html` 中；目前没有价格与联系邮箱，因此没有虚构这些内容。
+- 下载按钮（`data-download-apk`）默认指向 GitHub Releases 最新资源 `https://github.com/MangoFisher/SiteRight/releases/latest/download/SitRight.apk`；安装区的 `data-download-meta` 在 `download.js` 成功取到最新 Release 后显示版本与大小。发布新版本只需推送 `v*` 标签，见根目录 README。
+- 主行动按钮为「下载 APK」（导航、首屏、安装区、页尾与页脚），「查看安装步骤」作为首屏次要按钮和安装区锚点。
 - 版权年份在 `index.html` 页脚；`<link rel="canonical">` 与 `og:image` / `og:url` 当前指向 GitHub Pages 地址 `https://mangofisher.github.io/SiteRight/`，绑定自定义域名后需同步替换。
 - 应用截图区域全部为可编辑的 HTML/CSS 界面（`.ui-sr`），不是位图；真实设备截图在本地 `marketing/` 目录中可作对照（该目录已 `gitignore`，不随仓库提交）。

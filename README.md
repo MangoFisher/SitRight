@@ -23,6 +23,29 @@
 ./gradlew :app:installDebug         # 安装到已连接的设备（需开启 USB 调试）
 ```
 
+## 发布安装包
+
+网站上的「下载 APK」指向 GitHub Releases 的最新版资源：
+`https://github.com/MangoFisher/SiteRight/releases/latest/download/SitRight.apk`，资源名固定为 `SitRight.apk`，发布工作流会自动按此名归档。
+
+推送 `v*` 标签即可发布新版本：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+`.github/workflows/release.yml` 会构建 `:app:assembleRelease`，将版本名设为标签去掉 `v` 前缀、版本号使用 CI 运行序号，并把 APK 附到对应 Release。也可以在 Actions 中手动触发工作流，此时只上传 Actions artifact，不创建 Release。
+
+正式发布前在仓库 Secrets 中配置发布签名：
+
+- `ANDROID_KEYSTORE_BASE64`：release keystore 的 base64（如 `base64 -i release.jks`）
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+未配置时构建会退回 debug 签名（APK 仍可安装），但每次 CI 生成的 debug 签名不同，后续版本无法覆盖安装，只适合临时测试。
+
 ## 首次使用
 
 1. 安装并打开 App，设置 6 位家长密码。
