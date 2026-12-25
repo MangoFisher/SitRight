@@ -29,11 +29,12 @@ async function loadLatestRelease() {
     });
   }
 
+  const isEN = document.documentElement.lang.startsWith("en");
   const meta = [];
-  if (release.tag_name) meta.push(`最新 ${release.tag_name}`);
+  if (release.tag_name) meta.push(isEN ? `Latest ${release.tag_name}` : `最新 ${release.tag_name}`);
   const size = formatSize(asset.size);
   if (size) meta.push(size);
-  meta.push("Android 10 及以上", "APK");
+  meta.push(isEN ? "Android 10 or later" : "Android 10 及以上", "APK");
   document.querySelectorAll("[data-download-meta]").forEach((el) => {
     el.textContent = meta.join(" · ");
   });

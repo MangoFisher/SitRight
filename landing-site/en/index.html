@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SitRight: Screen time, distance & posture guard for kids</title>
+<meta name="description" content="SitRight helps kids keep a healthy balance on Android tablets and phones: watch time, screen distance, and posture. 20 minutes a day by default. Camera analysis stays on-device; no network permission requested.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SitRight: Screen time, distance & posture guard for kids">
+<meta property="og:description" content="Watch time, screen distance, and posture, all looked after. Camera analysis stays on-device; no network permission requested.">
+<meta property="og:image" content="https://mangofisher.github.io/SitRight/share.jpg">
+<meta property="og:url" content="https://mangofisher.github.io/SitRight/en/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../media/favicon.png" type="image/png">
+<meta name="theme-color" content="#f3f1ec">
+<link rel="canonical" href="https://mangofisher.github.io/SitRight/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://mangofisher.github.io/SitRight/">
+<link rel="alternate" hreflang="en" href="https://mangofisher.github.io/SitRight/en/">
+<link rel="alternate" hreflang="x-default" href="https://mangofisher.github.io/SitRight/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="stylesheet" href="../assets/system.css">
+<link rel="stylesheet" href="../assets/ui/cards.css">
+<link rel="stylesheet" href="../assets/motion/motion.css">
+<link rel="stylesheet" href="../assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="../assets/layout/layout.css">
+<link rel="stylesheet" href="../assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f3f1ec; --p-surface: #e6e2d9; --p-ink: #1d2530; --p-muted: #5a6270;
+  --p-accent: #2c5877; --p-accent-ink: #ffffff; --p-action: #2c5877; --p-action-ink: #ffffff;
+  --p-inv-bg: #1d2530; --p-inv-surface: #29313b; --p-inv-ink: #f3f1ec; --p-inv-muted: #9a9d9f;
+  --p-inv-accent: #f3f1ec; --p-inv-accent-ink: #1d2530; --p-inv-action: #f3f1ec; --p-inv-action-ink: #1d2530;
+  --font-display: "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-text: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.015em;
+  --display-tracking-xl: -0.03em;
+}
+</style>
+<link rel="stylesheet" href="../site.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="../assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="../assets/moments/moments.js">
+<link rel="modulepreload" href="../assets/moments/lib.js">
+<link rel="modulepreload" href="../assets/moments/line-carries-colour/moment.js">
+<link rel="modulepreload" href="../assets/moments/word-highlight/moment.js">
+</head>
+<!-- type: software
+     deal: hero split (ui), nav-centre, footer-statement, close-word, rhythm space, buttons arrow, mark: client's mark
+     grounds: hero gradient-mesh (sky palette), features painterly-landscape, statement bg-mist, install bg-band, privacy ground-inverse
+     moments: line-carries-colour in #privacy, word-highlight in #statement -->
+<body>
+
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.6"/><path d="M3.2 13.4c.7-2.5 2.5-3.8 4.8-3.8s4.1 1.3 4.8 3.8"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.6" height="4.6" rx="1"/><rect x="8.9" y="2.5" width="4.6" height="4.6" rx="1"/><rect x="2.5" y="8.9" width="4.6" height="4.6" rx="1"/><rect x="8.9" y="8.9" width="4.6" height="4.6" rx="1"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2.5 4.5h4M9.5 4.5h4M2.5 8h7M12.5 8h1M2.5 11.5h2M7.5 11.5h6"/><circle cx="8" cy="4.5" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="6" cy="11.5" r="1.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><path d="M8 4.8V8l2.2 1.4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M5.5 4.2h8M5.5 8h8M5.5 11.8h8"/><circle cx="2.9" cy="4.2" r=".7" fill="currentColor" stroke="none"/><circle cx="2.9" cy="8" r=".7" fill="currentColor" stroke="none"/><circle cx="2.9" cy="11.8" r=".7" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.2" y="7" width="9.6" height="6.6" rx="1.6"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 2.2 13 4v3.8c0 2.8-2 4.9-5 6-3-1.1-5-3.2-5-6V4z"/><path d="m5.7 7.9 1.6 1.6 3-3.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.2 8.3 3 3 6.6-6.8"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.4"/><path d="m10.4 10.4 3.2 3.2"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 16 16"><path d="M2.5 5.4h2l.9-1.6h5.2l.9 1.6h2v7.2h-11z"/><circle cx="8" cy="9" r="2.3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 16 16"><path d="M4 11.4V7.6a4 4 0 0 1 8 0v3.8l1.1 1.2H2.9z"/><path d="M6.5 13.4a1.6 1.6 0 0 0 3 0"/></symbol>
+  <symbol id="i-window" viewBox="0 0 16 16"><rect x="2.4" y="2.8" width="11.2" height="10.4" rx="1.6"/><path d="M2.4 6.2h11.2"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 16 16"><rect x="2" y="5" width="10.6" height="6" rx="1.4"/><path d="M15 7v2"/><path d="M3.8 6.8h3.4v2.4H3.8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 16 16"><path d="M2.5 6.2h2.4L8 3.6v8.8L4.9 9.8H2.5z"/><path d="M10.4 5.8a3.2 3.2 0 0 1 0 4.4M12.2 4a5.6 5.6 0 0 1 0 8"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.8 8s2.3-4 6.2-4 6.2 4 6.2 4-2.3 4-6.2 4S1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.8"/></symbol>
+  <symbol id="i-posture" viewBox="0 0 16 16"><circle cx="9.6" cy="3.7" r="1.6"/><path d="M8.4 5.6c-2.4.4-3.4 2-3.4 3.8v2.8h5"/><path d="M10 12.2v2h3"/></symbol>
+  <symbol id="i-face" viewBox="0 0 68 86"><path d="M34 11C46.5 11 56.5 24.5 56.5 41.5C56.5 57.5 46 72 34 72C22 72 11.5 57.5 11.5 41.5C11.5 24.5 21.5 11 34 11Z"/><path d="M11.7 44c-3.4-.2-5.6 2.6-5 6.6.5 3.7 3.6 6.3 8.5 7.4M56.3 44c3.4-.2 5.6 2.6 5 6.6-.5 3.7-3.6 6.3-8.5 7.4"/><path d="M12.5 42C12.8 33 16.5 27 21 23.5C24 21 27.6 21.6 30.4 23.6C33.2 25.5 36.4 25.6 39.4 23.8C41.7 22.4 43.6 20.4 44.6 18.2C45.2 15.8 46.8 14.2 48.6 14.9C50.2 15.5 50.8 17.6 50.4 20C50.1 22 49.6 23.4 50.4 25.6C51.4 28.2 52.6 31 53.6 35C54.3 37.6 54.8 40.2 55.5 42"/><path d="M20.8 39.8c3.2-2.2 6.8-2.2 9.6 0M47.2 39.8c-3.2-2.2-6.8-2.2-9.6 0"/><path d="M21 45c2.8-3.2 7.2-3.2 10 0M47 45c-2.8-3.2-7.2-3.2-10 0"/><circle cx="26" cy="45.8" r="2.2" fill="#a7e3d6" stroke="none"/><circle cx="42" cy="45.8" r="2.2" fill="#a7e3d6" stroke="none"/><path d="M30.8 52.6c1 2.4 2.6 2.6 3.2 1 .3-.8.3-1.5 0-2.1M37.2 52.6c-1 2.4-2.6 2.6-3.2 1-.3-.8-.3-1.5 0-2.1"/><path d="M27.5 62.7c1.8-1.1 3.4-.6 4.8.4.6.5 2.8.5 3.4 0 1.4-1 3-1.5 4.8-.4M29.5 65.2c2.8 1.8 6.2 1.8 9 0"/></symbol>
+</svg>
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to main content</a>
+    <a class="nav__logo" href="#top"><img src="../media/sitright-mark.png" alt="" width="28" height="31">SitRight</a>
+    <nav class="nav__links" aria-label="Primary navigation">
+      <div class="nav__item"><a class="nav__link" href="#features">Features</a></div>
+      <div class="nav__item"><a class="nav__link" href="#privacy">Privacy</a></div>
+      <div class="nav__item"><a class="nav__link" href="#baseline">Baseline</a></div>
+      <div class="nav__item"><a class="nav__link" href="#install">Install</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">FAQ</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link nav__lang" href="../index.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+      <a class="btn btn--primary" href="https://github.com/MangoFisher/SitRight/releases/latest/download/SitRight.apk" data-download-apk>Download APK</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Open menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 1 HERO: split, live home screen on the page's gradient-mesh frame -->
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text grid hero__grid">
+        <div class="hero__text span-5">
+          <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Android 10 or later</p>
+          <h1 id="hero-h">Watch<br>with limits</h1>
+          <p class="hero__lead">Keep watch time, screen distance, and posture in check on tablets and phones. When time is up, cover the video and protect your child's eyes.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="https://github.com/MangoFisher/SitRight/releases/latest/download/SitRight.apk" data-download-apk>Download APK<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="btn btn--secondary" href="#install">How to install</a>
+          </div>
+        </div>
+        <div class="hero__media span-6 start-7" data-fx="gradient-mesh" data-fx-seed="8" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"speed":0.06,"calm":0.35,"calmX":0.2,"calmY":0.72}'>
+          <div class="hero__devwrap">
+            <div class="device ui ui-sr" role="img" aria-label="SitRight Home: Guarding is active; 7 min watched today, daily limit 20 min, 5 min added.">
+              <div class="device__screen">
+                <div class="sr-mini-status"><span>11:43</span><span><svg class="sr-i"><use href="#i-battery"/></svg></span></div>
+                <div class="sr-mini-brand"><img src="../media/sitright-mark.png" alt="" width="28" height="31" loading="lazy"><b>SitRight</b></div>
+                <div class="sr-mini-card">
+                  <div class="sr-mini-statusline">Guarding is active</div>
+                  <div class="sr-mini-stats">
+                    <div><b>7 min</b><span>Watched</span></div>
+                    <div><b>20 min</b><span>Daily limit</span></div>
+                    <div><b class="is-blue">5 min</b><span>Added</span></div>
+                  </div>
+                  <div class="sr-mini-bar"><i style="--v:28%"></i></div>
+                  <div class="sr-mini-ghost">Stop guarding (PIN required)</div>
+                </div>
+                <div class="sr-mini-list">
+                  <div class="sr-mini-row"><span class="sr-mini-row__ic"><svg class="sr-i"><use href="#i-user"/></svg></span><div class="sr-mini-row__txt"><b>Posture profiles & baseline</b><small>Kid · Landscape ✓</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+                  <div class="sr-mini-row"><span class="sr-mini-row__ic"><svg class="sr-i"><use href="#i-grid"/></svg></span><div class="sr-mini-row__txt"><b>Managed apps</b><small>11 apps</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+                  <div class="sr-mini-row"><span class="sr-mini-row__ic"><svg class="sr-i"><use href="#i-sliders"/></svg></span><div class="sr-mini-row__txt"><b>Rules & reminders</b><small>Limit 3 reminders · rest 5 min</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+                  <div class="sr-mini-row"><span class="sr-mini-row__ic is-amber"><svg class="sr-i"><use href="#i-clock"/></svg></span><div class="sr-mini-row__txt"><b>Time limit</b><small>20 min/day · +5 min added</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+                  <div class="sr-mini-row hero__mini-hide"><span class="sr-mini-row__ic"><svg class="sr-i"><use href="#i-list"/></svg></span><div class="sr-mini-row__txt"><b>Reminder history</b><small>Text only, kept 30 days</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ly-float">
+            <div class="ly-float__row"><span class="ly-live">Guarding is active</span><span>Daily limit 20 min</span></div>
+            <div class="ly-float__title">7 min watched today, 18 min left</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 APP-FRAME: the product big, live home list beside the open Daily screen time screen -->
+  <section class="section" id="daily" aria-labelledby="daily-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5"><h2 id="daily-h">Today's screen time, at a glance</h2></div>
+        <div class="span-6 start-7">
+          <p class="t-lead"><a class="link" href="#features">What happens when time is up</a></p>
+        </div>
+      </div>
+      <div class="ui app app-frame fill" data-visual role="img" aria-label="SitRight tablet UI: the left side shows Home guard status and settings entries; the right side shows Daily screen time settings with 7 min watched, 20 min daily limit, 5 min added, and 18 min left.">
+        <div class="app__pane app__pane--list">
+          <div class="sr-homepane ui ui-sr">
+            <div class="sr-pane-top">
+              <div class="sr-pane-brand"><img src="../media/sitright-mark.png" alt="" width="32" height="35" loading="lazy"><b>SitRight</b><span>Home</span></div>
+              <span class="sr-pill sr-pill--ok">Guarding is active</span>
+            </div>
+            <div class="sr-home-stat">
+              <div class="sr-cardlabel">Today's watch status <span class="sr-pill sr-pill--mint">Kid · Landscape</span></div>
+              <div class="sr-home-num"><b>7</b><span>min</span><em>/ Daily limit 20 min</em></div>
+              <div class="sr-home-bar"><i style="--v:28%"></i></div>
+              <div class="sr-home-meta"><span>+5 min added</span><span>18 min left</span></div>
+            </div>
+            <div class="sr-navlist">
+              <div class="sr-nrow"><span class="sr-nic"><svg class="sr-i"><use href="#i-user"/></svg></span><div><b>Posture profiles & baseline</b><small>Kid · Landscape ✓</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+              <div class="sr-nrow"><span class="sr-nic"><svg class="sr-i"><use href="#i-grid"/></svg></span><div><b>Managed apps</b><small>11 apps</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+              <div class="sr-nrow"><span class="sr-nic"><svg class="sr-i"><use href="#i-sliders"/></svg></span><div><b>Rules & reminders</b><small>Limit 3 reminders · rest 5 min</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+              <div class="sr-nrow is-sel"><span class="sr-nic is-blue"><svg class="sr-i"><use href="#i-clock"/></svg></span><div><b>Time limit</b><small>20 min/day · +5 min added</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+              <div class="sr-nrow"><span class="sr-nic"><svg class="sr-i"><use href="#i-list"/></svg></span><div><b>Reminder history</b><small>Text only, kept 30 days</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+            </div>
+            <div class="sr-pane-foot"><svg class="sr-i"><use href="#i-shield"/></svg>No network permission · On-device analysis</div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="sr-detailpane ui ui-sr">
+            <div class="sr-pane-top">
+              <div class="sr-pane-title"><span class="sr-back"><svg class="sr-i"><use href="#i-chev"/></svg></span><b>Daily screen time</b></div>
+              <span class="sr-saved">Changes apply instantly</span>
+            </div>
+            <div class="sr-dcard">
+              <div class="sr-cardlabel">Today</div>
+              <div class="sr-dstats">
+                <div><b>7 min</b><span>Watched</span></div>
+                <div><b>20 min</b><span>Daily limit</span></div>
+                <div><b class="is-blue">5 min</b><span>Added</span></div>
+                <div><b class="is-green">18 min</b><span>Left</span></div>
+              </div>
+            </div>
+            <div class="sr-dcard">
+              <div class="sr-cardlabel">Limit settings</div>
+              <div class="sr-drow">
+                <div><b>Daily limit</b><small>After the daily limit, a persistent overlay locks the app; parent PIN required to unlock</small></div>
+                <div class="sr-stepper"><i>−</i><b>20</b><span>min</span><i>+</i></div>
+              </div>
+              <div class="sr-drow">
+                <div><b>Expiry warning</b><small>Top banner and voice prompt with 1 min left</small></div>
+                <div class="sr-toggle"><i></i></div>
+              </div>
+            </div>
+            <div class="sr-dcard">
+              <div class="sr-cardlabel">Today's actions</div>
+              <div class="sr-warnbtn">Reset today's watch time</div>
+              <p class="sr-dnote">Clears today's watch time and extra time; reminder count and history stay intact.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 FEATURES 2x2: four overlays on the painterly-landscape card grounds -->
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head"><h2 id="features-h">Four reminders while watching</h2></div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Lock managed apps when time is up</h3>
+            <p>When the daily limit runs out, an opaque overlay blocks managed apps. Only a parent can add time or unlock with the 6-digit PIN.</p>
+            <div class="panel panel--shot">
+              <img class="shot" src="../media/features/app-lock.jpg" alt="Time's up: Today's screen time is used up. Ask a parent to enter the PIN to unlock." width="1650" height="1080" loading="lazy" decoding="async">
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Remind when too close to the screen</h3>
+            <p>If the estimated distance stays under 40 cm for 3 seconds, a translucent overlay and voice reminder appear; both disappear once the child sits back.</p>
+            <div class="panel panel--shot">
+              <img class="shot" src="../media/features/distance-mask.jpg" alt="Too-close reminder: &quot;Move back from the screen.&quot; The overlay disappears when they sit back." width="1650" height="1080" loading="lazy" decoding="async">
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Speak up when posture slips</h3>
+          <p>Compared with the child's baseline, a head tilt over 15°, a head pitch over 20°, or a head dropped or shifted beyond baseline counts once it lasts 3 seconds.</p>
+          <div class="panel panel--shot">
+            <img class="shot" src="../media/features/posture-mask.jpg" alt="Posture reminder: &quot;Sit up straight.&quot; The overlay disappears once posture is corrected." width="1650" height="1080" loading="lazy" decoding="async">
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Forced rest after the reminder limit</h3>
+          <p>After 3 reminders by default, a 5-minute rest countdown starts. Watch time is paused during the rest, and it ends automatically.</p>
+          <div class="panel panel--shot">
+            <img class="shot" src="../media/features/rest.jpg" alt="Forced rest: &quot;Take a rest. Look into the distance and relax.&quot;" width="1650" height="1080" loading="lazy" decoding="async">
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 PRIVACY: dark ground, line-carries-colour moment, live on-device analysis card -->
+  <section class="section ground-inverse" id="privacy" data-moment="line-carries-colour" data-moment-opts='{"from":"base"}' aria-labelledby="privacy-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <h2 id="privacy-h">Footage never leaves this tablet</h2>
+          <p class="t-lead sr-privlead">Analyzed on-device only. Never stored or uploaded.</p>
+        </div>
+        <div class="span-6 start-7">
+          <div class="sr-analyze ui ui-sr" role="img" aria-label="On-device analysis demo: front-camera frames are sampled at 2–5 fps on-device to extract head position and angles. Estimated distance 46 cm, head tilt 2°, head pitch 4°. Frames are never stored or uploaded.">
+            <div class="sr-an__top"><b>On-device analysis</b><span class="sr-pill sr-pill--ok">Never uploaded</span></div>
+            <div class="sr-an__grid">
+              <div class="sr-an__cam">
+                <i class="sr-corner sr-corner--tl"></i><i class="sr-corner sr-corner--tr"></i><i class="sr-corner sr-corner--bl"></i><i class="sr-corner sr-corner--br"></i>
+                <span class="sr-an__face"><svg class="sr-an__face-icon" aria-hidden="true"><use href="#i-face"/></svg></span>
+                <span class="sr-an__tag">Front camera · 2–5 fps</span>
+                <span class="sr-an__ok"><svg class="sr-i"><use href="#i-shield"/></svg>Frames not saved</span>
+              </div>
+              <div class="sr-an__metrics">
+                <div><span>Est. distance</span><b>46 cm</b><em class="ok">OK</em></div>
+                <div><span>Head tilt</span><b>2°</b><em class="ok">OK</em></div>
+                <div><span>Head pitch</span><b>4°</b><em class="ok">OK</em></div>
+                <div><span>Analysis frame rate</span><b>2–5 fps</b><em>Local</em></div>
+              </div>
+            </div>
+            <div class="sr-an__flow">
+              <span>Front camera</span><i>→</i><span>On-device model</span><i>→</i><span>Distance & posture</span><i>→</i><span>Overlay / voice</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sr-privmore" aria-hidden="true">
+        <div><span>Camera</span><b>Only when a managed app is in front</b></div>
+        <div><span>Network</span><b>Not requested</b></div>
+        <div><span>Account</span><b>Not needed, no cloud</b></div>
+        <div><span>Records</span><b>Text only, kept 30 days</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 BASELINE: split text left, live enrollment card in the split frame -->
+  <section class="section g2m" id="baseline" aria-labelledby="baseline-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5 stack-5">
+        <div class="section-head">
+          <h2 id="baseline-h">A posture baseline for every child</h2>
+          <p>Have your child sit naturally where they usually watch and hold still for 10 seconds. SitRight records their face size, head angles, and position. After that, landscape and portrait each check against their own baseline.</p>
+        </div>
+        <ul class="rows">
+          <li><span class="rows__name">Enrollment distance</span><span class="rows__value">45–60 cm</span></li>
+          <li><span class="rows__name">Hold time</span><span class="rows__value">10 s</span></li>
+          <li><span class="rows__name">Detection range</span><span class="rows__value">Head and neck</span></li>
+          <li><span class="rows__name">Without baseline</span><span class="rows__value">Default child baseline; may be less accurate</span></li>
+        </ul>
+        <p><a class="link" href="#rules">See detection rules</a></p>
+      </div>
+      <div class="frame frame--split span-6 start-7">
+        <img class="frame__img" src="../media/features/baseline-enroll.png" alt="Baseline enrollment screen: in landscape, have your child sit naturally where they usually watch, about 45 cm away, with their face inside the tracking frame, and hold still for 10 seconds." width="1952" height="1280" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 STATEMENT: word-highlight moment on bg-mist -->
+  <section class="section statement bg-mist" id="statement" data-moment="word-highlight" aria-label="How SitRight reminds" style="--g-screen: 100lvh">
+    <div class="wrap">
+      <p class="statement__markwrap"><img class="statement__mark" src="../media/sitright-mark.png" alt="" width="52" height="57" loading="lazy"><span class="sr-only">SitRight</span></p>
+      <p class="t-label">The right measure</p>
+      <p class="mo-wh__text statement__copy" aria-label="Too close, poor posture, or time limit reached">
+        <span class="statement__items">
+          <span class="statement__item"><svg class="statement__icon" aria-hidden="true"><use href="#i-eye"/></svg><span class="statement__label">Too close</span></span>
+          <span class="statement__item"><svg class="statement__icon" aria-hidden="true"><use href="#i-posture"/></svg><span class="statement__label">Poor posture</span></span>
+          <span class="statement__item"><svg class="statement__icon" aria-hidden="true"><use href="#i-clock"/></svg><span class="statement__label">Time limit reached</span></span>
+        </span>
+      </p>
+    </div>
+  </section>
+
+  <!-- 7 RULES: tabs-tour, five parent settings shown live in one fixed frame -->
+  <section class="section" id="rules" aria-labelledby="rules-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5">
+        <div class="section-head">
+          <h2 id="rules-h">Rules parents set</h2>
+          <p>Guards only the apps you choose. Opening settings always asks for the 6-digit parent PIN again.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Parent settings">
+          <button class="tab" role="tab" id="tab-apps" aria-selected="true" aria-controls="panel-apps screen-apps">Managed apps</button>
+          <button class="tab" role="tab" id="tab-limit" aria-selected="false" aria-controls="panel-limit screen-limit" tabindex="-1">Daily limit</button>
+          <button class="tab" role="tab" id="tab-rules" aria-selected="false" aria-controls="panel-rules screen-rules" tabindex="-1">Reminder rules</button>
+          <button class="tab" role="tab" id="tab-records" aria-selected="false" aria-controls="panel-records screen-records" tabindex="-1">Text history</button>
+          <button class="tab" role="tab" id="tab-profiles" aria-selected="false" aria-controls="panel-profiles screen-profiles" tabindex="-1">Profiles</button>
+        </div>
+        <div class="sr-tabpanels">
+          <div class="sr-tabpanel" role="tabpanel" id="panel-apps" aria-labelledby="tab-apps">
+            <p>Pick the video apps or games your child watches most. SitRight only times, checks, and covers these apps when they are in front; everything else is untouched.</p>
+            <a class="link" href="#install">How to install</a>
+          </div>
+          <div class="sr-tabpanel" role="tabpanel" id="panel-limit" aria-labelledby="tab-limit" hidden>
+            <p>The daily limit defaults to 20 minutes and can be set from 1 to 240 minutes. With 1 minute left, a top banner and voice prompt warn your child. When time is up, a parent can add time with the PIN.</p>
+            <a class="link" href="#daily">See daily screen time</a>
+          </div>
+          <div class="sr-tabpanel" role="tabpanel" id="panel-rules" aria-labelledby="tab-rules" hidden>
+            <p>Voice reminders can be turned off separately. Confirm duration, reminder cooldown, recovery time, reminder limit, and forced rest length are adjustable; changes save instantly.</p>
+            <a class="link" href="#features">See the four reminders</a>
+          </div>
+          <div class="sr-tabpanel" role="tabpanel" id="panel-records" aria-labelledby="tab-records" hidden>
+            <p>Each record stores only the time, type, duration, and the foreground app's package name, never any images. Records are kept for the last 30 days and can be cleared in one tap.</p>
+            <a class="link" href="#privacy">See on-device privacy</a>
+          </div>
+          <div class="sr-tabpanel" role="tabpanel" id="panel-profiles" aria-labelledby="tab-profiles" hidden>
+            <p>Enroll a personal posture profile for each child for more accurate detection.</p>
+            <a class="link" href="#baseline">See posture baseline</a>
+          </div>
+        </div>
+      </div>
+      <div class="frame frame--split span-6 start-7">
+        <div class="stage stage--fade-br">
+          <div class="at-rise fit" style="--fit-max:468px;--ax:max(24px,50% - 234px);--ay:44px;--ay-sm:16px">
+
+            <div class="sr-tabcard ui ui-sr" id="screen-apps" role="img" aria-label="Managed apps screen: Bilibili, WeChat, YouTube, and Chrome selected.">
+              <div class="sr-tabcard__head"><b>Managed apps</b><span>4 selected</span></div>
+              <div class="sr-chiprow">
+                <span class="sr-chip"><img src="../assets/icons/bilibili.svg" alt="" width="25" height="22" loading="lazy">Bilibili<i>×</i></span>
+                <span class="sr-chip"><img src="../assets/icons/wechat.svg" alt="" width="24" height="22" loading="lazy">WeChat<i>×</i></span>
+                <span class="sr-chip"><img src="../assets/icons/youtube.svg" alt="" width="40" height="28" loading="lazy">YouTube<i>×</i></span>
+                <span class="sr-chip"><img src="../assets/icons/chrome.svg" alt="" width="40" height="40" loading="lazy">Chrome<i>×</i></span>
+              </div>
+              <div class="sr-search"><svg class="sr-i"><use href="#i-search"/></svg>Search app name or package</div>
+              <div class="sr-applist">
+                <div class="sr-approw is-on"><span class="sr-appicon"><img src="../assets/icons/bilibili.svg" alt="" width="25" height="22" loading="lazy"></span><div><b>Bilibili</b><small>tv.danmaku.bilibilihd</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                <div class="sr-approw is-on"><span class="sr-appicon"><img src="../assets/icons/wechat.svg" alt="" width="24" height="22" loading="lazy"></span><div><b>WeChat</b><small>com.tencent.mm</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                <div class="sr-approw is-on"><span class="sr-appicon"><img src="../assets/icons/youtube.svg" alt="" width="40" height="28" loading="lazy"></span><div><b>YouTube</b><small>com.google.android.youtube</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                <div class="sr-approw is-on"><span class="sr-appicon"><img src="../assets/icons/chrome.svg" alt="" width="40" height="40" loading="lazy"></span><div><b>Chrome</b><small>com.android.chrome</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                <div class="sr-approw"><span class="sr-appicon sr-appicon--letter">C</span><div><b>Cloud storage</b><small>com.huawei.hidisk</small></div><i class="sr-check"></i></div>
+              </div>
+            </div>
+
+            <div class="sr-tabcard ui ui-sr" id="screen-limit" role="img" aria-label="Daily screen time screen: daily limit 20 min; a banner and voice prompt appear with 1 min left." hidden>
+              <div class="sr-tabcard__head"><b>Daily screen time</b><span>Changes apply instantly</span></div>
+              <div class="sr-limitstats">
+                <div><span>Watched</span><b>7 min</b></div>
+                <div><span>Daily limit</span><b>20 min</b></div>
+                <div><span>Added</span><b class="is-blue">5 min</b></div>
+                <div><span>Left</span><b class="is-green">18 min</b></div>
+              </div>
+              <div class="sr-tabrow"><div><b>Daily limit</b><small>1–240 min; below 5 min, steps of 1 min</small></div><div class="sr-stepper"><i>−</i><b>20</b><span>min</span><i>+</i></div></div>
+              <div class="sr-tabrow"><div><b>Expiry warning</b><small>Top banner and voice prompt with 1 min left</small></div><div class="sr-toggle"><i></i></div></div>
+              <div class="sr-warnbtn">Reset today's watch time</div>
+              <p class="sr-dnote">Clears today's watch time and extra time; reminder count and history stay intact.</p>
+            </div>
+
+            <div class="sr-tabcard ui ui-sr" id="screen-rules" role="img" aria-label="Rules & reminders screen: voice reminders on, confirm duration 3 s, cooldown 10 s, reminder limit 3, forced rest 5 min." hidden>
+              <div class="sr-tabcard__head"><b>Rules & reminders</b><span>Changes apply instantly</span></div>
+              <div class="sr-tabrow"><div><b>Voice reminders</b><small>Reminders, forced rest, time lock, and expiry warnings</small></div><div class="sr-toggle"><i></i></div></div>
+              <div class="sr-tabrow"><div><b>Confirm duration</b><small>A reminder counts only after lasting this long</small></div><div class="sr-stepper"><i>−</i><b>3</b><span>s</span><i>+</i></div></div>
+              <div class="sr-tabrow"><div><b>Reminder cooldown</b><small>Wait this long after a reminder before counting again</small></div><div class="sr-stepper"><i>−</i><b>10</b><span>s</span><i>+</i></div></div>
+              <div class="sr-tabrow"><div><b>Reminder limit</b><small>Start forced rest after this many reminders</small></div><div class="sr-stepper"><i>−</i><b>3</b><span>times</span><i>+</i></div></div>
+              <div class="sr-tabrow"><div><b>Forced rest duration</b><small>Ends automatically when the countdown finishes</small></div><div class="sr-stepper"><i>−</i><b>5</b><span>min</span><i>+</i></div></div>
+            </div>
+
+            <div class="sr-tabcard ui ui-sr" id="screen-records" role="img" aria-label="Reminder history screen: a text-only timeline with time lock, forced rest, too close, head tilt, and left frame." hidden>
+              <div class="sr-tabcard__head"><b>Reminder history</b><span>Today · Text only</span></div>
+              <div class="sr-reclist">
+                <div class="sr-rec"><time>20:42</time><span class="sr-recdot sr-recdot--amber"></span><div><b>Time lock</b><small>20 min daily limit reached; waiting for parent to unlock</small></div></div>
+                <div class="sr-rec"><time>20:40</time><span class="sr-recdot sr-recdot--blue"></span><div><b>Forced rest</b><small>5 min · Completed</small></div></div>
+                <div class="sr-rec"><time>20:32</time><span class="sr-recdot sr-recdot--mint"></span><div><b>Too close</b><small>Est. 34 cm · 3 s</small></div></div>
+                <div class="sr-rec"><time>20:31</time><span class="sr-recdot sr-recdot--mint"></span><div><b>Head tilt</b><small>Tilt 18° · 3 s · Douyin</small></div></div>
+                <div class="sr-rec"><time>20:18</time><span class="sr-recdot"></span><div><b>Left frame</b><small>No face detected for 30 s</small></div></div>
+              </div>
+            </div>
+
+            <div class="sr-tabcard ui ui-sr" id="screen-profiles" role="img" aria-label="Child profiles screen: Kid enrolled in landscape, Sister in portrait; switching profiles requires the parent PIN." hidden>
+              <div class="sr-tabcard__head"><b>Posture profiles & baseline</b><span>2 profiles</span></div>
+              <div class="sr-proflist">
+                <div class="sr-prof is-on"><span class="sr-avatar">K</span><div><b>Kid <em>Current</em></b><small>Landscape ✓ · 40 cm / tilt 15° / pitch 20°</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                <div class="sr-prof"><span class="sr-avatar">S</span><div><b>Sister</b><small>Portrait ✓ · Landscape not set</small></div><i class="sr-check"></i></div>
+              </div>
+              <div class="sr-profnote"><svg class="sr-i"><use href="#i-lock"/></svg>Switching, creating, or deleting profiles all require the parent PIN.</div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 INSTALL: steps, three cards with live setup screens -->
+  <section class="section" id="install" aria-labelledby="install-h" style="--hm: 2">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <h2 id="install-h">Four steps to start guarding</h2>
+          <p>Download the APK for your Android tablet or phone, then follow these four steps.</p>
+        </div>
+        <div class="install-dl">
+          <a class="btn btn--primary" href="https://github.com/MangoFisher/SitRight/releases/latest/download/SitRight.apk" data-download-apk>Download APK<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <span class="install-dl__meta" data-download-meta>Android 10 or later · APK</span>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row span-6">
+          <span class="step-num">1</span>
+          <h3>Set a PIN and grant permissions</h3>
+          <p>On first launch, set a 6-digit parent PIN, then grant Camera, Overlay, Usage access, and Notifications in the permissions check.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b">
+              <div class="at-rise fit" style="--fit-max:330px;--ax:max(16px,50% - 165px);--ay:36px;--ay-sm:16px">
+                <div class="sr-perm ui ui-sr">
+                  <div class="sr-perm__head"><b>Permissions</b><span class="sr-pill sr-pill--ok">All done</span></div>
+                  <div class="sr-perm__row"><i><svg class="sr-i"><use href="#i-check"/></svg></i><div><b>Camera</b><small>Checks distance and posture</small></div></div>
+                  <div class="sr-perm__row"><i><svg class="sr-i"><use href="#i-check"/></svg></i><div><b>Overlay</b><small>Reminder overlays & time lock</small></div></div>
+                  <div class="sr-perm__row"><i><svg class="sr-i"><use href="#i-check"/></svg></i><div><b>Usage access</b><small>Detects managed apps in front</small></div></div>
+                  <div class="sr-perm__row"><i><svg class="sr-i"><use href="#i-check"/></svg></i><div><b>Notifications</b><small>Persistent guard notice</small></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row span-6">
+          <span class="step-num">2</span>
+          <h3>Choose apps</h3>
+          <p>Select the video apps and browsers your child uses. SitRight times, checks, and covers only when these apps are in front.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b">
+              <div class="at-rise fit" style="--fit-max:330px;--ax:max(16px,50% - 165px);--ay:36px;--ay-sm:16px">
+                <div class="sr-pick ui ui-sr">
+                  <div class="sr-perm__head"><b>Managed apps</b><span>3 selected</span></div>
+                  <div class="sr-applist">
+                    <div class="sr-approw is-on"><span class="sr-appicon"><img src="../assets/icons/bilibili.svg" alt="" width="25" height="22" loading="lazy"></span><div><b>Bilibili</b><small>tv.danmaku.bilibilihd</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                    <div class="sr-approw is-on"><span class="sr-appicon"><img src="../assets/icons/chrome.svg" alt="" width="40" height="40" loading="lazy"></span><div><b>Chrome</b><small>com.android.chrome</small></div><i class="sr-check"><svg class="sr-i"><use href="#i-check"/></svg></i></div>
+                    <div class="sr-approw"><span class="sr-appicon sr-appicon--letter">C</span><div><b>Cloud storage</b><small>com.huawei.hidisk</small></div><i class="sr-check"></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row span-6">
+          <span class="step-num">3</span>
+          <h3>Capture posture baseline</h3>
+          <p>Create a child profile and enroll once in landscape and once in portrait. Sit naturally, face the front camera, and hold still for 10 seconds.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b">
+              <div class="at-rise fit" style="--fit-max:330px;--ax:max(16px,50% - 165px);--ay:36px;--ay-sm:16px">
+                <div class="sr-base ui ui-sr">
+                  <div class="sr-perm__head"><b>Posture baseline</b><span class="sr-pill sr-pill--mint">Kid · Landscape</span></div>
+                  <div class="sr-base__cam">
+                    <i class="sr-corner sr-corner--tl"></i><i class="sr-corner sr-corner--tr"></i><i class="sr-corner sr-corner--bl"></i><i class="sr-corner sr-corner--br"></i>
+                    <svg class="sr-base__face" aria-hidden="true"><use href="#i-face"/></svg>
+                    <div class="sr-base__ring"><b>10</b><small>s</small></div>
+                    <span class="sr-base__hint">Sit still</span>
+                  </div>
+                  <div class="sr-base__foot"><span>Landscape ✓</span><span>Portrait not set</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row span-6">
+          <span class="step-num">4</span>
+          <h3>Start guarding</h3>
+          <p>Go back to Home and tap Start guarding. A persistent notification appears, and the status bar shows the camera indicator while a managed app is in front.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b">
+              <div class="at-rise fit" style="--fit-max:330px;--ax:max(16px,50% - 165px);--ay:36px;--ay-sm:16px">
+                <div class="sr-on ui ui-sr">
+                  <div class="sr-perm__head"><span class="sr-on__brand"><img src="../media/sitright-mark.png" alt="" width="18" height="20" loading="lazy"><b>SitRight</b></span><span class="sr-pill sr-pill--ok">Guarding on</span></div>
+                  <div class="sr-on__stats"><div><b>7 min</b><span>Watched</span></div><div><b>20 min</b><span>Daily limit</span></div><div><b class="is-blue">5 min</b><span>Added</span></div></div>
+                  <div class="sr-home-bar"><i style="--v:28%"></i></div>
+                  <div class="sr-on__note"><i></i>Persistent notification on · Camera only in foreground apps</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="sr-req">
+        <h3>Before you install</h3>
+        <div class="sr-req__rows">
+          <div><span>Android version</span><b>Android 10 or later</b></div>
+          <div><span>Package</span><b>SitRight.apk</b></div>
+          <div><span>Permissions needed</span><b>Camera, overlay, usage access, notifications</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 FAQ: every answer open -->
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5 faq__aside">
+        <div class="section-head">
+          <h2 id="faq-h">FAQ</h2>
+          <p>Devices, privacy, and interrupted guarding.</p>
+        </div>
+        <p class="faq__mark"><img src="../media/sitright-mark.png" alt="" width="56" height="61" loading="lazy"></p>
+      </div>
+      <div class="span-6 start-7 faq">
+        <div class="faq__item">
+          <h3>Are my child's photos or videos saved?</h3>
+          <p>No. Front-camera frames are analyzed in memory only for face size, head angles, and position, then discarded.</p>
+        </div>
+        <div class="faq__item">
+          <h3>Why can't it cover the notification shade and system settings?</h3>
+          <p>SitRight uses app overlays to cover managed apps and does not request accessibility or device-owner permissions. The system status bar and notification shade cannot be covered, and version 1 also does not block opening Settings from the notification shade.</p>
+        </div>
+        <div class="faq__item">
+          <h3>What if the system kills the guarding service?</h3>
+          <p>While the process is killed, timing and detection stop and Home shows &quot;Guarding was interrupted.&quot; Reopen SitRight and tap Start guarding to continue; watched time and added time are kept.</p>
+        </div>
+        <div class="faq__item">
+          <h3>How long can my child watch each day, and how do I add time?</h3>
+          <p>The default is 20 minutes per day, adjustable from 1–240 minutes. Version 1 counts time while a managed app is in front. When time is up, a parent can enter the PIN to add time or lift today's limit. It resets at 00:00 the next day.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 10 FOOTER.CLOSING: close-word + footer-statement on the lit sky ground -->
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div>
+          <h2 id="close-h">Start your first guard</h2>
+          <p class="t-lead">Android 10 or later · APK install.</p>
+        </div>
+        <a class="btn btn--primary" href="https://github.com/MangoFisher/SitRight/releases/latest/download/SitRight.apk" data-download-apk>Download APK<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">SitRight</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><img src="../media/sitright-mark.png" alt="" width="32" height="35" loading="lazy">SitRight</a>
+          <p class="footer__lede">Kids' video guard app</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Features</h3><ul><li><a href="#features">Four reminders</a></li><li><a href="#daily">Daily screen time</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Local</h3><ul><li><a href="#privacy">Footage stays on tablet</a></li><li><a href="#baseline">Posture baseline</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Rules</h3><ul><li><a href="#rules">Parent rules</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Install</h3><ul><li><a href="https://github.com/MangoFisher/SitRight/releases/latest/download/SitRight.apk" data-download-apk>Download APK</a></li><li><a href="#install">How to install</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Use</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 SitRight</span>
+        <div class="socials"></div>
+        <a href="../index.html" hreflang="zh-CN" lang="zh-CN">简体中文</a>
+        <span class="trademark">App names and icons mentioned are trademarks of their respective owners.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="../assets/system.js"></script>
+<script type="module" src="../assets/motion/motion.js"></script>
+<script type="module" src="../assets/layout/layout.js"></script>
+<script type="module" src="../download.js"></script>
+</body>
+</html>

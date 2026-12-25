@@ -682,11 +682,11 @@ main > section.g2#features { height: auto; min-height: 0; }
 .sr-base__hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 3px 6px; border-radius: 6px; background: rgb(11 16 22 / 0.68); font-size: 10px; color: #cfe1f2; white-space: nowrap; }
 .sr-base__foot { display: flex; gap: 12px; margin-top: 10px; font-size: 11px; color: var(--sr-muted); }
 .sr-base__foot span:first-child { color: #a7e3d6; }
-@media (min-width: 1280px) {
+@media (min-width: 1360px) {
   #install .grid > .card.span-6:has(> .panel) { grid-column: auto / span 3; }
   #install .panel { --p-h: 300px; }
 }
-@media (min-width: 1024px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (max-width: 1359px) {
   #install .panel { --p-h: 320px; }
 }
 @media (min-width: 720px) and (max-width: 1023px) {
@@ -704,4 +704,17 @@ main > section.g2#features { height: auto; min-height: 0; }
   #install .card > p { margin-top: 6px; font-size: 15px; line-height: 21px; }
   #install .card > .panel { margin-top: 16px; }
   #install .panel { --p-h: 165px; }
+}
+
+/* 英文版：避免标题与提醒词条在较窄栏位溢出 */
+html[lang="en"] #daily-h { white-space: normal; }
+html[lang="en"] .statement__item { white-space: normal; }
+.statement__label { min-width: 0; }
+@media (min-width: 1024px) {
+  html[lang="en"] .statement__item { font-size: clamp(24px, 2.3vw, 33px); }
+}
+
+/* 英文版：首页悬浮信息卡放宽，避免短句折行 */
+@media (min-width: 1280px) {
+  html[lang="en"] .hero__media .ly-float { width: min(300px, calc(100% - 40px)); }
 }
