@@ -113,10 +113,14 @@ class GuardEngineTest {
     }
 
     @Test
-    fun `default config uses 3s confirm 10s cooldown and 20 minute daily limit`() {
+    fun `default config uses new rule defaults and 20 minute daily limit`() {
         val d = GuardConfig()
-        assertEquals(3_000L, d.confirmMs)
+        assertEquals(5_000L, d.confirmMs)
         assertEquals(10_000L, d.cooldownMs)
+        assertEquals(5_000L, d.recoverMs)
+        assertEquals(5, d.reminderLimit)
+        assertEquals(60_000L, d.forcedRestMs)
+        assertEquals(10 * 60_000L, d.leaveResetMs)
         assertEquals(20 * 60_000L, d.dailyLimitMs)
     }
 

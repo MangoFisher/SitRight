@@ -132,7 +132,7 @@
                 <div class="sr-mini-list">
                   <div class="sr-mini-row"><span class="sr-mini-row__ic"><svg class="sr-i"><use href="#i-user"/></svg></span><div class="sr-mini-row__txt"><b>Posture profiles & baseline</b><small>Kid · Landscape ✓</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
                   <div class="sr-mini-row"><span class="sr-mini-row__ic"><svg class="sr-i"><use href="#i-grid"/></svg></span><div class="sr-mini-row__txt"><b>Managed apps</b><small>11 apps</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
-                  <div class="sr-mini-row"><span class="sr-mini-row__ic"><svg class="sr-i"><use href="#i-sliders"/></svg></span><div class="sr-mini-row__txt"><b>Rules & reminders</b><small>Limit 3 reminders · rest 5 min</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+                  <div class="sr-mini-row"><span class="sr-mini-row__ic"><svg class="sr-i"><use href="#i-sliders"/></svg></span><div class="sr-mini-row__txt"><b>Rules & reminders</b><small>Limit 5 reminders · rest 1 min</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
                   <div class="sr-mini-row"><span class="sr-mini-row__ic is-amber"><svg class="sr-i"><use href="#i-clock"/></svg></span><div class="sr-mini-row__txt"><b>Time limit</b><small>20 min/day · +5 min added</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
                   <div class="sr-mini-row hero__mini-hide"><span class="sr-mini-row__ic"><svg class="sr-i"><use href="#i-list"/></svg></span><div class="sr-mini-row__txt"><b>Reminder history</b><small>Text only, kept 30 days</small></div><span class="sr-mini-row__chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
                 </div>
@@ -173,7 +173,7 @@
             <div class="sr-navlist">
               <div class="sr-nrow"><span class="sr-nic"><svg class="sr-i"><use href="#i-user"/></svg></span><div><b>Posture profiles & baseline</b><small>Kid · Landscape ✓</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
               <div class="sr-nrow"><span class="sr-nic"><svg class="sr-i"><use href="#i-grid"/></svg></span><div><b>Managed apps</b><small>11 apps</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
-              <div class="sr-nrow"><span class="sr-nic"><svg class="sr-i"><use href="#i-sliders"/></svg></span><div><b>Rules & reminders</b><small>Limit 3 reminders · rest 5 min</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
+              <div class="sr-nrow"><span class="sr-nic"><svg class="sr-i"><use href="#i-sliders"/></svg></span><div><b>Rules & reminders</b><small>Limit 5 reminders · rest 1 min</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
               <div class="sr-nrow is-sel"><span class="sr-nic is-blue"><svg class="sr-i"><use href="#i-clock"/></svg></span><div><b>Time limit</b><small>20 min/day · +5 min added</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
               <div class="sr-nrow"><span class="sr-nic"><svg class="sr-i"><use href="#i-list"/></svg></span><div><b>Reminder history</b><small>Text only, kept 30 days</small></div><span class="sr-chev"><svg class="sr-i"><use href="#i-chev"/></svg></span></div>
             </div>
@@ -249,7 +249,7 @@
         </article>
         <article class="card card--row card--open span-6">
           <h3>Forced rest after the reminder limit</h3>
-          <p>After 3 reminders by default, a 5-minute rest countdown starts. Watch time is paused during the rest, and it ends automatically.</p>
+          <p>After 5 reminders by default, a 1-minute rest countdown starts. Watch time is paused during the rest, and it ends automatically.</p>
           <div class="panel panel--shot">
             <img class="shot" src="../media/features/rest.jpg" alt="Forced rest: &quot;Take a rest. Look into the distance and relax.&quot;" width="1650" height="1080" loading="lazy" decoding="async">
           </div>
@@ -360,7 +360,7 @@
             <a class="link" href="#daily">See daily screen time</a>
           </div>
           <div class="sr-tabpanel" role="tabpanel" id="panel-rules" aria-labelledby="tab-rules" hidden>
-            <p>Voice reminders can be turned off separately. Confirm duration, reminder cooldown, recovery time, reminder limit, and forced rest length are adjustable; changes save instantly.</p>
+            <p>Voice reminders can be turned off separately. Confirm duration, reminder cooldown duration, recovery duration, reminder limit, and forced rest length are adjustable; changes save instantly.</p>
             <a class="link" href="#features">See the four reminders</a>
           </div>
           <div class="sr-tabpanel" role="tabpanel" id="panel-records" aria-labelledby="tab-records" hidden>
@@ -409,20 +409,20 @@
               <p class="sr-dnote">Clears today's watch time and extra time; reminder count and history stay intact.</p>
             </div>
 
-            <div class="sr-tabcard ui ui-sr" id="screen-rules" role="img" aria-label="Rules & reminders screen: voice reminders on, confirm duration 3 s, cooldown 10 s, reminder limit 3, forced rest 5 min." hidden>
+            <div class="sr-tabcard ui ui-sr" id="screen-rules" role="img" aria-label="Rules & reminders screen: voice reminders on, confirm duration 5 s, reminder cooldown duration 10 s, reminder limit 5, forced rest 1 min." hidden>
               <div class="sr-tabcard__head"><b>Rules & reminders</b><span>Changes apply instantly</span></div>
               <div class="sr-tabrow"><div><b>Voice reminders</b><small>Reminders, forced rest, time lock, and expiry warnings</small></div><div class="sr-toggle"><i></i></div></div>
-              <div class="sr-tabrow"><div><b>Confirm duration</b><small>A reminder counts only after lasting this long</small></div><div class="sr-stepper"><i>−</i><b>3</b><span>s</span><i>+</i></div></div>
-              <div class="sr-tabrow"><div><b>Reminder cooldown</b><small>Wait this long after a reminder before counting again</small></div><div class="sr-stepper"><i>−</i><b>10</b><span>s</span><i>+</i></div></div>
-              <div class="sr-tabrow"><div><b>Reminder limit</b><small>Start forced rest after this many reminders</small></div><div class="sr-stepper"><i>−</i><b>3</b><span>times</span><i>+</i></div></div>
-              <div class="sr-tabrow"><div><b>Forced rest duration</b><small>Ends automatically when the countdown finishes</small></div><div class="sr-stepper"><i>−</i><b>5</b><span>min</span><i>+</i></div></div>
+              <div class="sr-tabrow"><div><b>Confirm duration</b><small>A reminder counts only after lasting this long</small></div><div class="sr-stepper"><i>−</i><b>5</b><span>s</span><i>+</i></div></div>
+              <div class="sr-tabrow"><div><b>Reminder cooldown duration</b><small>Wait this long after a reminder before counting again</small></div><div class="sr-stepper"><i>−</i><b>10</b><span>s</span><i>+</i></div></div>
+              <div class="sr-tabrow"><div><b>Reminder limit</b><small>Start forced rest after this many reminders</small></div><div class="sr-stepper"><i>−</i><b>5</b><span>times</span><i>+</i></div></div>
+              <div class="sr-tabrow"><div><b>Forced rest duration</b><small>Ends automatically when the countdown finishes</small></div><div class="sr-stepper"><i>−</i><b>1</b><span>min</span><i>+</i></div></div>
             </div>
 
             <div class="sr-tabcard ui ui-sr" id="screen-records" role="img" aria-label="Reminder history screen: a text-only timeline with time lock, forced rest, too close, head tilt, and left frame." hidden>
               <div class="sr-tabcard__head"><b>Reminder history</b><span>Today · Text only</span></div>
               <div class="sr-reclist">
                 <div class="sr-rec"><time>20:42</time><span class="sr-recdot sr-recdot--amber"></span><div><b>Time lock</b><small>20 min daily limit reached; waiting for parent to unlock</small></div></div>
-                <div class="sr-rec"><time>20:40</time><span class="sr-recdot sr-recdot--blue"></span><div><b>Forced rest</b><small>5 min · Completed</small></div></div>
+                <div class="sr-rec"><time>20:40</time><span class="sr-recdot sr-recdot--blue"></span><div><b>Forced rest</b><small>1 min · Completed</small></div></div>
                 <div class="sr-rec"><time>20:32</time><span class="sr-recdot sr-recdot--mint"></span><div><b>Too close</b><small>Est. 34 cm · 3 s</small></div></div>
                 <div class="sr-rec"><time>20:31</time><span class="sr-recdot sr-recdot--mint"></span><div><b>Head tilt</b><small>Tilt 18° · 3 s · Douyin</small></div></div>
                 <div class="sr-rec"><time>20:18</time><span class="sr-recdot"></span><div><b>Left frame</b><small>No face detected for 30 s</small></div></div>

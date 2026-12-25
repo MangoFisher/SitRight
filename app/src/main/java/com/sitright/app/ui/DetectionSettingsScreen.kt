@@ -84,19 +84,19 @@ fun DetectionSettingsScreen(
                     hint = tr("违规需持续这么久才计一次", "Posture must persist this long to count as one reminder"),
                     valueText = "${config.confirmMs / 1000}",
                     unit = tr("秒", "s"),
-                    onMinus = { update { it.copy(confirmMs = (it.confirmMs - 1000).coerceAtLeast(3000)) } },
-                    onPlus = { update { it.copy(confirmMs = (it.confirmMs + 1000).coerceAtMost(10000)) } },
-                    minusEnabled = config.confirmMs > 3000,
-                    plusEnabled = config.confirmMs < 10000,
+                    onMinus = { update { it.copy(confirmMs = (it.confirmMs - 1000).coerceAtLeast(1_000)) } },
+                    onPlus = { update { it.copy(confirmMs = (it.confirmMs + 1000).coerceAtMost(120_000)) } },
+                    minusEnabled = config.confirmMs > 1_000,
+                    plusEnabled = config.confirmMs < 120_000,
                 )
                 StepperRow(
-                    label = tr("提醒冷却时间", "Reminder cooldown"),
+                    label = tr("提醒冷却时长", "Reminder cooldown duration"),
                     hint = tr("一次提醒后多久内不重复计数", "Wait this long after a reminder before counting again"),
                     valueText = "${config.cooldownMs / 1000}",
                     unit = tr("秒", "s"),
-                    onMinus = { update { it.copy(cooldownMs = (it.cooldownMs - 10_000).coerceAtLeast(10_000)) } },
-                    onPlus = { update { it.copy(cooldownMs = (it.cooldownMs + 10_000).coerceAtMost(120_000)) } },
-                    minusEnabled = config.cooldownMs > 10_000,
+                    onMinus = { update { it.copy(cooldownMs = (it.cooldownMs - 1000).coerceAtLeast(1_000)) } },
+                    onPlus = { update { it.copy(cooldownMs = (it.cooldownMs + 1000).coerceAtMost(120_000)) } },
+                    minusEnabled = config.cooldownMs > 1_000,
                     plusEnabled = config.cooldownMs < 120_000,
                 )
                 StepperRow(
@@ -104,10 +104,10 @@ fun DetectionSettingsScreen(
                     hint = tr("姿势恢复这么久后遮罩自动消失", "Overlay disappears after posture stays corrected this long"),
                     valueText = "${config.recoverMs / 1000}",
                     unit = tr("秒", "s"),
-                    onMinus = { update { it.copy(recoverMs = (it.recoverMs - 1000).coerceAtLeast(2000)) } },
-                    onPlus = { update { it.copy(recoverMs = (it.recoverMs + 1000).coerceAtMost(5000)) } },
-                    minusEnabled = config.recoverMs > 2000,
-                    plusEnabled = config.recoverMs < 5000,
+                    onMinus = { update { it.copy(recoverMs = (it.recoverMs - 1000).coerceAtLeast(1_000)) } },
+                    onPlus = { update { it.copy(recoverMs = (it.recoverMs + 1000).coerceAtMost(120_000)) } },
+                    minusEnabled = config.recoverMs > 1_000,
+                    plusEnabled = config.recoverMs < 120_000,
                 )
             }
 
