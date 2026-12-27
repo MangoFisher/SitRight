@@ -3,11 +3,13 @@ package com.sitright.app.ui
 import com.sitright.app.tr
 
 import android.Manifest
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -49,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -62,6 +65,7 @@ import com.sitright.app.data.ProfileStore
 import com.sitright.app.data.SettingsRepository
 import com.sitright.app.service.ForegroundAppMonitor
 import com.sitright.app.service.GuardService
+import java.util.Locale
 
 private val AccentGreen = Color(0xFF4ADE80)
 private val AccentAmber = Color(0xFFFBBF24)
@@ -287,10 +291,15 @@ fun HomeScreen(
                                 if (!overlayGranted) add(tr("悬浮窗权限", "Overlay permission"))
                                 if (!usageGranted) add(tr("使用情况访问权限", "Usage access permission"))
                                 if (!notifGranted) add(tr("通知权限", "Notification permission"))
-                                if (!hasManagedApps) add(tr("至少 1 个受管应用", "At least 1 managed app"))
+                                if (!hasManagedApps) add(tr("至少选择 1 个受管应用", "Select at least 1 managed app"))
                             }.joinToString("、")
+                            val onlyManagedMissing = allPermissions && !hasManagedApps
                             Text(
-                                tr("还差：%s", "Missing: %s", missing),
+                                if (onlyManagedMissing) {
+                                    tr("至少选择 1 个受管应用", "Select at least 1 managed app")
+                                } else {
+                                    tr("还差：%s", "Missing: %s", missing)
+                                },
                                 color = AccentAmber,
                                 fontSize = 13.sp,
                                 textAlign = TextAlign.Center,
@@ -364,21 +373,40 @@ fun HomeScreen(
                         }
                     }
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 10.dp))
+            }
+
+            // ---------- 后台保护设置引导 ----------
+            AppCard {
                 Text(
-                    tr("建议允许 SitRight 自启动并关闭电池优化，否则守护服务可能被系统清理。", "Allow SitRight to auto-start and disable battery optimization, or the guard service may be stopped by the system."),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tr("后台保护", "Background protection setup"),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    tr(
+                        "SitRight需要在后台持续识别受管应用、计时并分析前摄画面。请在手机/平板中开启相关设置，允许后台运行、和不被电池管理优化。很重要！！！",
+                        "SitRight needs to continuously identify managed apps, track usage time, and analyze front-camera footage in the background. Please enable the relevant settings on your phone or tablet to allow background running and exclude SitRight from battery optimization. This is very important!!!",
+                    ),
+                    color = AccentAmber,
                     fontSize = 12.sp,
                     lineHeight = 17.sp,
+                    fontStyle = FontStyle.Italic,
                 )
                 Spacer(Modifier.height(10.dp))
                 OutlinedButton(
-                    onClick = { openAppDetails(ctx) },
+                    onClick = { openBatteryOptimizationSettings(ctx) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                ) { Text(tr("打开应用详情（自启动 / 电池优化）", "Open app details (auto-start / battery)"), fontSize = 14.sp) }
+                ) {
+                    Text(
+                        tr("打开电池 / 后台设置", "Open battery / background settings"),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
             }
 
             // ---------- 功能入口 ----------
@@ -530,7 +558,7 @@ private fun PermissionItem(title: String, desc: String, granted: Boolean, onFix:
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Text(desc, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Text(desc, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 16.sp)
         }
         if (granted) {
             Text(tr("已授权", "Granted"), color = AccentGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -618,12 +646,66 @@ private fun openUsageAccessSettings(ctx: Context) {
     }
 }
 
-private fun openAppDetails(ctx: Context) {
+private fun tryStartActivity(ctx: Context, intent: Intent): Boolean =
     runCatching {
-        ctx.startActivity(
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    }.getOrDefault(false)
+
+/** 打开系统电池优化 / 后台管理设置：优先各品牌对应页面，失败时逐级降级到标准入口。 */
+private fun openBatteryOptimizationSettings(ctx: Context) {
+    val pkg = ctx.packageName
+    val pm = ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager
+    val alreadyIgnored = pm?.isIgnoringBatteryOptimizations(pkg) == true
+    val marker = "${Build.MANUFACTURER} ${Build.BRAND}".lowercase(Locale.ROOT)
+    val chineseOem = listOf(
+        "huawei", "honor", "xiaomi", "redmi", "poco",
+        "oppo", "oneplus", "realme", "vivo", "iqoo",
+    ).any { marker.contains(it) }
+    val brandIntents: List<Intent> = if (listOf("huawei", "honor").any { marker.contains(it) }) {
+        // 华为/荣耀的「应用耗电详情 → 启动管理」需要系统签名权限，无法直接打开；
+        // 先进入系统「电池」页，用户点 SitRight 即可进入启动管理。
+        listOf(Intent("android.intent.action.POWER_USAGE_SUMMARY"))
+    } else when {
+        listOf("xiaomi", "redmi", "poco").any { marker.contains(it) } -> listOf(
+            Intent().setComponent(ComponentName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity"))
+                .putExtra("package_name", pkg)
+                .putExtra("package_label", "SitRight"),
+            Intent().setComponent(ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")),
+            Intent().setComponent(ComponentName("com.miui.securitycenter", "com.miui.powerkeeper.ui.PowerKeepActivity")),
         )
+        listOf("oppo", "oneplus", "realme").any { marker.contains(it) } -> listOf(
+            Intent().setComponent(ComponentName("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity")),
+            Intent().setComponent(ComponentName("com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity")),
+            Intent().setComponent(ComponentName("com.oplus.safecenter", "com.oplus.safecenter.permission.startup.StartupAppListActivity")),
+            Intent().setComponent(ComponentName("com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity")),
+            Intent().setComponent(ComponentName("com.coloros.oppoguardelf", "com.coloros.powermanager.fuelgaue.PowerUsageModelActivity")),
+        )
+        listOf("vivo", "iqoo").any { marker.contains(it) } -> listOf(
+            Intent().setComponent(ComponentName("com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager")),
+            Intent().setComponent(ComponentName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity")),
+            Intent().setComponent(ComponentName("com.iqoo.secure", "com.iqoo.secure.safeguard.PurviewTabActivity")),
+        )
+        marker.contains("samsung") -> listOf(
+            Intent().setComponent(ComponentName("com.samsung.android.lool", "com.samsung.android.lool.activity.BatteryActivity")),
+            Intent().setComponent(ComponentName("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity")),
+            Intent().setComponent(ComponentName("com.samsung.android.sm_cn", "com.samsung.android.sm.ui.battery.BatteryActivity")),
+        )
+        else -> emptyList()
+    }
+    val standardIntents = buildList {
+        // 国产 ROM 的电池优化弹窗不等于厂商后台放行，容易让用户误以为已完成，因此只走设置页；
+        // 原生 Android 未忽略电池优化时优先弹标准确认框；已经忽略时确认框会直接关闭，则走列表页。
+        if (!alreadyIgnored && !chineseOem) {
+            add(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$pkg")))
+        }
+        add(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        add(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg")))
+    }
+    // 国内品牌优先进入厂商的后台 / 自启动管理页；原生 Android 优先弹标准的「忽略电池优化」确认框。
+    val candidates = if (brandIntents.isEmpty()) standardIntents else brandIntents + standardIntents
+    for (intent in candidates) {
+        if (tryStartActivity(ctx, intent)) return
     }
 }
 
