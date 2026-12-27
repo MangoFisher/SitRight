@@ -10,6 +10,7 @@
 <meta property="og:description" content="Watch time, screen distance, and posture, all looked after. Camera analysis stays on-device; no network permission requested.">
 <meta property="og:image" content="https://mangofisher.github.io/SitRight/share.jpg">
 <meta property="og:url" content="https://mangofisher.github.io/SitRight/en/">
+<meta property="og:site_name" content="SitRight">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../media/favicon.png" type="image/png">
 <meta name="theme-color" content="#f3f1ec">
@@ -33,6 +34,47 @@
   "image": "https://mangofisher.github.io/SitRight/share.jpg",
   "inLanguage": ["zh-CN", "en"],
   "sameAs": "https://github.com/MangoFisher/SitRight"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "en",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Are my child's photos or videos saved?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Front-camera frames are analyzed in memory only for face size, head angles, and position, then discarded."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why can't it cover the notification shade and system settings?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "SitRight uses app overlays to cover managed apps and does not request accessibility or device-owner permissions. The system status bar and notification shade cannot be covered, and version 1 also does not block opening Settings from the notification shade."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if the system kills the guarding service?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "While the process is killed, timing and detection stop and Home shows \"Guarding was interrupted.\" Reopen SitRight and tap Start guarding to continue; watched time and added time are kept."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long can my child watch each day, and how do I add time?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The default is 20 minutes per day, adjustable from 1–240 minutes. Version 1 counts time while a managed app is in front. When time is up, a parent can enter the PIN to add time or lift today's limit. It resets at 00:00 the next day."
+      }
+    }
+  ]
 }
 </script>
 <meta name="site-kind" content="software">

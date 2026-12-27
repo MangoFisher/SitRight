@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mangofisher.github.io/SitRight/sitemap.xml

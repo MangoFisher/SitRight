@@ -20,7 +20,8 @@ python3 -m http.server 8080
 - `terms.html` — 使用条款
 - `en/` — 英文版页面（`index.html`、`privacy.html`、`terms.html`），与中文版通过导航和页脚的语言链接互跳
 - `sitemap.xml` — 6 个页面的站点地图（含中英 `hreflang` 对应），在 Google Search Console 提交 `https://mangofisher.github.io/SitRight/sitemap.xml`；新增页面时同步更新
-- 两个首页的 `<head>` 中有 `SoftwareApplication` 结构化数据与 Google Search Console 验证 `<meta>` 标签
+- `robots.txt` — 允许抓取全部页面并声明站点地图地址
+- 两个首页的 `<head>` 中有 `SoftwareApplication` 与 `FAQPage` 结构化数据，以及 Google Search Console 验证 `<meta>` 标签
 - `site.css` — 页面自有样式：应用界面模拟、响应式与细节
 - `media/` — 客户提供的 SitRight 标志、favicon；`media/fonts/` 是按页面用字裁剪的 Noto Sans SC（可变字重）与 Noto Serif SC（500）子集字体，离线自托管
 - `share.jpg` — 社交分享封面（由首页首屏截图生成）

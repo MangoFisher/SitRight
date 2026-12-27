@@ -1,5 +1,7 @@
 # SitRight
 
+产品网站：[https://mangofisher.github.io/SitRight/](https://mangofisher.github.io/SitRight/)（[English](https://mangofisher.github.io/SitRight/en/)）
+
 孩子使用手机 / 平板看视频时的本地守护应用：
 
 - **时长管控**：每日累计观看达到上限后，受管应用上方出现常驻全屏遮罩，需家长 PIN 加时或解除今日限制（次日自动重置）。

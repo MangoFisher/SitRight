@@ -10,6 +10,7 @@
 <meta property="og:description" content="守住观看时长、屏幕距离和坐姿。画面只在本机分析，不申请网络权限。">
 <meta property="og:image" content="https://mangofisher.github.io/SitRight/share.jpg">
 <meta property="og:url" content="https://mangofisher.github.io/SitRight/">
+<meta property="og:site_name" content="SitRight">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="media/favicon.png" type="image/png">
 <meta name="theme-color" content="#f3f1ec">
@@ -33,6 +34,47 @@
   "image": "https://mangofisher.github.io/SitRight/share.jpg",
   "inLanguage": ["zh-CN", "en"],
   "sameAs": "https://github.com/MangoFisher/SitRight"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "zh-CN",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "会保存孩子的照片或视频吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会。前摄画面只在内存里分析人脸大小、头部角度和位置，随后丢弃。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么盖不住通知栏和系统设置？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "SitRight 用应用悬浮窗遮挡受管应用，不申请无障碍或设备所有者权限。系统状态栏和下拉通知栏盖不住，第一版也没有拦截从通知栏进入设置。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "守护服务被系统清理了怎么办？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "被强杀期间无法计时和检测，首页会显示「守护已中断」。重新打开 SitRight 点击开启守护即可继续，已观看时长和加时额度不会清零。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "每天能看多久，怎么加时？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "默认每天 20 分钟，可在 1–240 分钟之间调整，第一版按受管应用在前台的时间计时。用完后由家长输入密码加时或解除今日限制，次日 00:00 重置。"
+      }
+    }
+  ]
 }
 </script>
 <meta name="site-kind" content="software">
