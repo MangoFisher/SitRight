@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://mangofisher.github.io/SitRight/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mangofisher.github.io/SitRight/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mangofisher.github.io/SitRight/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mangofisher.github.io/SitRight/"/>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://mangofisher.github.io/SitRight/en/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mangofisher.github.io/SitRight/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mangofisher.github.io/SitRight/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mangofisher.github.io/SitRight/"/>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://mangofisher.github.io/SitRight/privacy.html</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mangofisher.github.io/SitRight/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mangofisher.github.io/SitRight/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mangofisher.github.io/SitRight/privacy.html"/>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://mangofisher.github.io/SitRight/en/privacy.html</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mangofisher.github.io/SitRight/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mangofisher.github.io/SitRight/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mangofisher.github.io/SitRight/privacy.html"/>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://mangofisher.github.io/SitRight/terms.html</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mangofisher.github.io/SitRight/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mangofisher.github.io/SitRight/en/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mangofisher.github.io/SitRight/terms.html"/>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://mangofisher.github.io/SitRight/en/terms.html</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mangofisher.github.io/SitRight/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mangofisher.github.io/SitRight/en/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mangofisher.github.io/SitRight/terms.html"/>
+    <priority>0.3</priority>
+  </url>
+</urlset>
